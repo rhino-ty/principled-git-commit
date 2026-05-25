@@ -10,6 +10,50 @@ trailer format) is upstream-stable, so most changes here will be about
 empirical refinements (length sweet-spot data, anti-pattern catalog) and
 project-dialect tooling (template, scaffold script, analyze-history script).
 
+## [0.1.5] — 2026-05-26
+
+### Added
+
+- **§11 anti-pattern: "Partial native-language drift"** — new row covering
+  the LLM failure mode where reading recent `git log` exposes whitelisted
+  native-language proper nouns and the model over-generalizes to "native
+  prose is acceptable", drifting commits into mixed-language bodies.
+  Language-agnostic — covers Korean / Japanese / Chinese / Spanish /
+  German / Portuguese / any non-English vocabulary. Cross-links to
+  §13.1 + §13.6.
+- **§13.1 dialect guide: "Default language + explicit inverse rule"
+  bullet** — formal recommendation that any dialect whitelisting
+  native-language terms must also state the default in the same section.
+  Closes the loop on the partial-drift anti-pattern by making the
+  inverse rule a dialect requirement, not just a convention.
+- **§13.6 "Verifying dialect enforcement"** — new subsection with
+  three-layer verification: (a) static grep on `docs/references/COMMIT.md`
+  for the inverse-rule marker, (b) runtime non-ASCII subject scan on
+  `git log` for drift symptoms, (c) optional `.claude/hooks/`
+  UserPromptSubmit reminder. Includes ready-to-run shell commands.
+- **`templates/DIALECT.template.md` §1 / §1.1 split** — section renamed
+  to "Language Default & Domain Proper Nouns" with explicit English-default
+  rule + concrete drift examples (ko / ja / es) prepended to the whitelist
+  table. New projects scaffolded via `scripts/scaffold-dialect.sh` inherit
+  the corrected structure automatically (no script change needed — the
+  `{{DOMAIN_NOUNS}}` placeholder carries into the new §1.1 location).
+- **`lang/ko/SKILL.md` v0.1.5 note** — Korean variant gets a dedicated
+  section explaining the drift risk for Korean dialect users (highest
+  whitelist surface area among locales).
+
+### Background
+
+Motivated by a real Korean-project case where the dialect listed 11
+whitelisted proper nouns (`친구톡` / `알림톡` / `발신번호` / etc.) but
+omitted the inverse rule. Recent commits drifted into mixed Korean prose
+like `docs(refs,adr): post-hotfix lifecycle 책임 분리 + adapter parity`
+(where `책임 분리` is not on the whitelist). The LLM pattern-matched the
+whitelisted Korean and over-generalized to "Korean prose is OK in this
+project". Adding the explicit "default = English; native only for §1
+whitelist" rule closed the gap. Since this failure mode is
+language-agnostic, the fix is now part of the universal skill instead
+of staying as a single-project lesson.
+
 ## [0.1.4] — 2026-05-11
 
 ### Removed

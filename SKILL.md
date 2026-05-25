@@ -49,7 +49,7 @@ description: >
 license: MIT
 metadata:
   author: rhino-ty
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # Commit Conventions
@@ -561,6 +561,7 @@ Refs: #INC-2031
 | `update files` / `wip` / `fix bug` / `improve form` (vague summary) | violates §0.5 — `git log --grep` blind, AI embedding noisy, blame meaningless | scope path + concrete noun + function/component name |
 | Mixing concerns (auth fix + style + docs) | violates §0.1, breaks bisect | atomic commits |
 | Native-language summary in monolingual prose | grep-unfriendly, AI cross-lingual cost | English + project-defined proper nouns only |
+| **Partial native-language drift** — body/summary creeps into native prose beyond the dialect whitelist (e.g., `docs: lifecycle 책임 분리 + adapter parity` where only `친구톡`-style nouns are whitelisted) | LLM reading recent `git log` sees whitelisted native terms → over-generalizes to "native prose is OK" → drift compounds across cycles. Affects any locale where the dialect lists native proper nouns (ko / ja / zh / es / de / pt / ...) | Dialect MUST pair the whitelist with an explicit inverse rule ("default = English; native only for §1 whitelist"). Concrete drift examples per language help (책임 분리 → responsibility separation, 責任分離 → responsibility separation, separación de responsabilidades → responsibility separation). See §13.1 dialect guide + §13.6 verification |
 | `--no-verify` / amending published commits | hook bypass / blame breakage | §9 — new commit fix-up |
 | `git add -A` blanket staging | risks secrets and unrelated files | explicit path stage |
 | Body restates the diff (WHAT only) | violates §0.3 | center the WHY |
@@ -618,6 +619,7 @@ This skill provides the universal layer. Project-specific extensions live in `<p
 - **Workflow integrations** — auto-commit boundary signals (PDCA phase completion, Linear ticket close, Jira transition, etc.)
 - **Project-specific examples** — annotated commits from this repo's actual log
 - **Type usage policy** — if `perf`/`ci`/`build` are unused, document it
+- **Default language + explicit inverse rule** — if the dialect whitelists any native-language terms, state the default in the same section: "everything outside §1 is English." Whitelist-alone invites LLM over-generalization (§11 anti-pattern: *partial native-language drift*). Applies symmetrically to Korean / Japanese / Chinese / Spanish / German / Portuguese / any non-English domain vocabulary. The `templates/DIALECT.template.md` from v0.1.5 onward models this pairing as the §1 / §1.1 split — adopt that structure when authoring a new dialect.
 
 ### 13.2 What does NOT go in the dialect
 
@@ -678,6 +680,28 @@ $ORG_HOME/COMMIT.md                               ← org-level dialect (intrane
 
 **Override rules**: project-level beats org-level beats universal. Each layer adds, never silently removes — if a project disables an org rule, it documents the disable explicitly in §5 Type Usage Policy or the relevant section.
 
+### 13.6 Verifying dialect enforcement
+
+Even with the structure in §13.1 (whitelist + inverse rule paired), the rules only matter if (a) commits actually follow them and (b) the LLM doesn't silently drift between sessions. Three-layer verification:
+
+1. **Static check — does the dialect have the inverse rule at all?**
+   ```bash
+   # From repo root. Exits 0 if pattern found.
+   grep -Ei "(default.*english|english.*default|whitelist.*only|inverse rule)" docs/references/COMMIT.md
+   ```
+   Missing → add the §1 / §1.1 split per `templates/DIALECT.template.md`.
+
+2. **Runtime check — recent commits for drift symptoms.**
+   ```bash
+   # Show last 30 commit subjects; flag rows with non-ASCII (likely native-language drift).
+   git log --format='%h %s' -30 | LC_ALL=C grep -P '[^\x00-\x7f]' || echo "(all ASCII — no drift)"
+   ```
+   Hits are not all violations (whitelisted proper nouns are fine) — review each to confirm it's `친구톡`-style and not `책임 분리`-style prose. Patterns recurring without whitelist hits indicate drift.
+
+3. **Hook layer (project-local, optional)** — a `.claude/hooks/` UserPromptSubmit hook that injects a reminder when "commit"-class keywords appear in user prompts. Reminder-only (`exit 0`), no blocking. Pairs the SKILL invocation requirement with the dialect language rule so the LLM cannot bypass either by reading recent `git log` alone. See `references/` for an example template.
+
+The static check belongs in CI when team size > 1; the runtime check is a periodic audit (monthly or per release); the hook is per-developer.
+
 ---
 
 ## 14. Source Attribution
@@ -698,3 +722,4 @@ $ORG_HOME/COMMIT.md                               ← org-level dialect (intrane
 | 0.1.2 | 2026-05-11 | Genericize all examples — replace project-specific commit examples with patterns drawn from real-world open-source operating models (Stripe-style idempotency keys, bcrypt→argon2id migration, idempotent payments revert, kernel-style mm/oom_kill long-form, monorepo `packages/ui` scopes, feature-flag rollout). `examples/good-commits.md` reorganized into 12 categories (A: single-line / B: why-driven / C: features / D: refactors / E: perf with metrics / F: breaking / G: reverts / H: multi-author + AI co-author / I: test/chore/docs/build/ci / J: kernel-style long-form / K: monorepo + feature-flag / L: anti-patterns). `templates/DIALECT.example.md` swapped from a single project to a fictional "Acme Cloud" pnpm monorepo + Linear + LaunchDarkly + squash-merge example. `templates/DIALECT.template.md` placeholder examples diversified (PDCA / squash-merge / trunk-based-with-flags workflows; brand names + native-language regulatory terms + service names). `scaffold-dialect.sh` prompt updated. SKILL.md inline examples (§0.4 / §0.5 / §2 type table / §3.4 feature-scope / §4 length / §8 trailer examples / §10 revert) replaced with generic real-world patterns. References to one specific source repo softened to "private-project 200-commit study" while preserving the empirical attribution. |
 | 0.1.3 | 2026-05-11 | Coverage expansion: §1.3 Three commit surfaces (commit / PR title / squash body — different audiences, same principles), §3.5 Non-Conventional formats acknowledgment (kernel-style / bracket-prefix / Mozilla bug-numbered / no-prefix imperative / Jira-id all valid — §0 principles still apply), §8.4 AI co-authoring policy (when to add `Co-authored-by:` for Claude / Copilot / Cursor / Gemini, with substantial-vs-trivial decision matrix), §13.5 Org-level dialects (3-layer model: universal skill + org-level COMMIT.md + project-level COMMIT.md, with override rules). |
 | 0.1.4 | 2026-05-11 | Drop premature CI + CONTRIBUTING.md from v0.1.3 — single-contributor repo with no branch protection got ~10KB of pollution per install for symbolic "eat-our-own-dogfood" value with effectively zero ROI. `scripts/validate-commit-msg.sh` stays (usable as a local commit-msg hook regardless of repo CI presence). |
+| 0.1.5 | 2026-05-26 | Add §11 anti-pattern "Partial native-language drift" + §13.1 "Default language + explicit inverse rule" sub-bullet + §13.6 "Verifying dialect enforcement" (3-layer: static grep / runtime non-ASCII subject scan / project-local UserPromptSubmit hook). `templates/DIALECT.template.md` §1 restructured into §1 (Language Default & Domain Proper Nouns — explicit English-default rule + ko/ja/es drift examples) + §1.1 (Whitelist table). `lang/ko/SKILL.md` v0.1.5 note added for Korean dialect users (highest whitelist surface area among locales). Motivated by a Korean-project real case where 11 whitelisted proper nouns + missing inverse rule produced summaries like `docs(refs,adr): post-hotfix lifecycle 책임 분리 + adapter parity`. Language-agnostic — applies to ko/ja/zh/es/de/pt/etc. projects equally. No script change (scaffold-dialect.sh `{{DOMAIN_NOUNS}}` placeholder carries into new §1.1 location automatically). |

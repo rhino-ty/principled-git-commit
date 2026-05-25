@@ -29,7 +29,7 @@ description: >
 license: MIT
 metadata:
   author: rhino-ty
-  version: "0.1.4"
+  version: "0.1.5"
   variant: ko
 ---
 
@@ -117,6 +117,17 @@ Summary는 명령형. git 자체 메시지(`Merge`, `Revert`)와 통일.
 §1 Format / §2 Types / §3 Scopes / §4 Body Length / §5 Markdown / §6 Breaking Changes / §7 Workflow / §8 Trailers / §9 Amend/Fixup / §10 Reverts / §11 Anti-patterns / §12 Quick Reference / §13 Project Dialect / §14 Source Attribution — 영문 SKILL.md 참조.
 
 본 변형은 **§0 principle 본문만 한국어로 작성**해 한국어 사용자가 founding rule 의도를 한 번에 이해하도록 함. 나머지는 매 trigger마다 한국어로 옮길 가치보다 영문 정합성이 더 큼 — git tooling, AI 모델, 외부 contributor 모두 영문 기대.
+
+## v0.1.5 추가 — 한국어 dialect 사용자 특히 주의
+
+v0.1.5에서 §11 anti-patterns에 **"Partial native-language drift"** 행이 추가됨 (영문 SKILL.md 참조). 한국어 proper noun (친구톡 / 알림톡 / 발신번호 / 정통망법 등)이 dialect §1 화이트리스트에 등재된 상태에서, LLM이 recent `git log`만 보고 "한국어 prose OK"로 over-generalize → `책임 분리` / `진행중 발송` 같은 비-whitelist 한글이 commit body로 흘러드는 회귀.
+
+방어책 두 갈래 (§13.1 / §13.6):
+
+1. **Dialect에 inverse rule 명시** — whitelist만 두지 말고 "default = English, native는 §1 whitelist만" 도 한 줄. v0.1.5의 `templates/DIALECT.template.md`가 §1 / §1.1 split으로 model.
+2. **검증 3단계** — (a) `grep -Ei "default.*english" docs/references/COMMIT.md` 정적 체크, (b) `git log --format='%h %s' -30 | LC_ALL=C grep -P '[^\x00-\x7f]'` 최근 commit drift symptom 확인, (c) 프로젝트 로컬 hook이 commit 키워드 감지 시 reminder 주입.
+
+한국어 사용자는 whitelist 단어 수가 많고 (regulatory term 일치 비율 높음), drift 표면적이 가장 넓은 locale이라 §11 / §13.6 우선 적용 권장.
 
 ## 작성 시 마음가짐 — 4가지 압축
 
