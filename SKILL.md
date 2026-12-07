@@ -172,8 +172,8 @@ A commit message can be authored at three different surfaces depending on workfl
 | Surface | Audience | Constraint |
 |---|---|---|
 | **Individual commit** (`git commit`) | future-you / blame / bisect | Universal §1 format. Atomic. Leaves repo green. |
-| **PR title** (squash-merge teams) | reviewer / changelog / `git log` after squash | Same format as individual commit — **becomes the squashed commit summary** at merge time. Therefore must satisfy §1.1 from PR creation, not just at merge. |
-| **PR squash body** (squash-merge teams) | future-you reading squashed `main` history | The PR description becomes the body. Therefore the description must satisfy §1.2 (no `##` headers, why-over-what bullets, average 16 lines) — most teams' default GitHub PR templates fail this. |
+| **PR title** (squash-merge teams) | reviewer / changelog / `git log` after squash | Same format as an individual commit: under GitHub's default it becomes the squash summary whenever the PR has 2+ commits (a 1-commit PR uses that commit's title). Write it to §1.1 at PR creation, not at merge. |
+| **Squash body** (squash-merge teams) | future-you reading squashed `main` history | GitHub's default body is the list of the PR's commit messages, not the PR description. The description becomes the body only when the repo's squash default is "Pull request title and description". Check before deciding which text must satisfy §1.2: `gh api repos/{owner}/{repo} --jq '.squash_merge_commit_title, .squash_merge_commit_message'` (`PR_BODY` = description, `COMMIT_MESSAGES` = commit list; needs write access to the repo). |
 
 **Trunk-based teams** (no long-running branches): only the **individual commit** surface matters. The other two are absent.
 
