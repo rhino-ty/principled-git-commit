@@ -17,16 +17,19 @@ When you want to read the founding principles in Korean, open `lang/ko/SKILL.md`
 
 ### Option B — Replace at install time
 
-If you prefer the Korean variant to be the agent's primary instruction file, swap it in after install:
+If you prefer the Korean variant to be the agent's primary instruction file, swap it in after install. Run the block from the installed skill folder: pick the `cd` line that matches how you installed.
 
 ```bash
-cd ~/.claude/skills/commit
-mv SKILL.md lang/en/SKILL.md
+cd ~/.claude/skills/principled-git-commit     # global install (npx skills add ... -g)
+# cd .claude/skills/principled-git-commit     # project install, run from the project root
+
 mkdir -p lang/en
-ln -sf lang/ko/SKILL.md SKILL.md
+# Back up the English SKILL.md, unless it has already been swapped (safe to re-run).
+cmp -s SKILL.md lang/ko/SKILL.md || cp SKILL.md lang/en/SKILL.md
+cp lang/ko/SKILL.md SKILL.md
 ```
 
-(Or copy `lang/ko/SKILL.md` over the top-level `SKILL.md` directly.)
+To switch back to English, run `cp lang/en/SKILL.md SKILL.md` from the same folder. Reinstalling or updating the skill (`npx skills add` again) can overwrite the swap, so repeat it after each update.
 
 The agent will then load Korean prose at trigger time. The convention itself does not change — bodies are still English-default, summaries are still lowercase imperative, etc. Only the explanation prose is Korean.
 
