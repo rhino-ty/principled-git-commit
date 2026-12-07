@@ -10,6 +10,50 @@ trailer format) is upstream-stable, so most changes here will be about
 empirical refinements (length sweet-spot data, anti-pattern catalog) and
 project-dialect tooling (template, scaffold script, analyze-history script).
 
+## [0.1.6] — 2026-12-07
+
+### Fixed
+
+- **`scripts/scaffold-dialect.sh` no longer edits its own template.** A
+  `perl -i.bak` pre-pass rewrote `templates/DIALECT.template.md` in place
+  with empty values, so later runs rendered blank names instead of
+  placeholders. The template is now read-only input.
+- **`scripts/scaffold-dialect.sh` works with stock macOS awk.** Multi-line
+  blocks went through `awk -v`, which awk 20200816 rejects with
+  `newline in string` (exit 2, no file written). Values now travel through
+  `ENVIRON` and are substituted literally, so `&` and `\` in answers survive.
+- **Scaffolded dialects carry the real skill version** instead of a
+  hardcoded `0.1.0`.
+- **`scripts/analyze-history.sh` reports `empty_body=`** with a number. The
+  counter was uninitialized and `%b` under `tformat` always added a line, so
+  an empty body never counted as 0.
+- **`lang/README.md` Korean swap recipe.** It `cd`'d into a wrong folder
+  (`~/.claude/skills/commit`) and ran `mv` before `mkdir`, so `ln -sf` then
+  overwrote the English `SKILL.md`. The new recipe creates `lang/en/` first,
+  backs up English only once, covers global and project installs, and was
+  tested in a scratch copy of both layouts.
+- **Stale cross-references** to a nonexistent §15 now point at §13.
+
+### Changed
+
+- **Frontmatter `description` is under the 1024-char limit** of the
+  agentskills.io spec (English 2403 → 1016 chars, Korean variant 1059 → 628).
+  The full multi-lingual trigger list, do-not-use list and audience moved to
+  a new `## When to use` section in both `SKILL.md` files.
+- **README install section** shows both scopes:
+  `npx skills add rhino-ty/principled-git-commit -g` (all projects) and
+  without `-g` (this project only). Removed the invalid `--project` flag and
+  the `args.lang` toggle, which never existed; the Korean variant is the
+  `lang/README.md` swap.
+- **Hardcoded `~/.claude/skills/principled-git-commit/` paths** are now
+  labeled as global-install paths or written relative to the skill folder.
+  `validate-commit-msg.sh` and `scaffold-dialect.sh` print the `SKILL.md`
+  path they actually run from.
+- **SKILL.md split** (725 → 628 lines): §13.3 / §13.5 / §13.6 moved to
+  `references/DIALECT-GUIDE.md`, §8.4 detail moved to
+  `references/AI-COAUTHORING.md`, and the version table now points here.
+- **LICENSE** copyright holder reads `Taeyeon Yoon (rhino-ty)`.
+
 ## [0.1.5] — 2026-05-26
 
 ### Added
