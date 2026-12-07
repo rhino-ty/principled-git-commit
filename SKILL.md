@@ -381,18 +381,20 @@ When ambiguous, follow the **largest impact** (e.g., `refactor` plus an incident
 | Pattern | Risk |
 |---|---|
 | `.env` / `.env.local` / `.env.*` | env vars / DB / API keys |
-| `credentials.json` / `service-account.json` | auth keys |
+| `credentials*.json` / `service-account*.json` | auth keys |
 | `*.pem` / `*.key` / `*.p12` / `*.pfx` | cryptographic keys |
-| `*.jar` / `*.properties` | vendor SDK assets that often carry credentials |
-| `id_rsa*` / `.ssh/` | SSH keys |
+| `id_rsa` / `id_ed25519` (not `.pub`) | SSH private keys |
 | `*.dump` / `*.sql.bak` / `db_backup_*` | production data |
 | `.npmrc` (with auth token) | registry token |
 
-**Verification command**:
+Project-specific secret files (vendor SDK `.properties`, signing configs) belong in the dialect.
+
+**Verification command** (each hit needs a look before commit; a token-free `.npmrc` is fine):
 
 ```bash
-git diff --staged --name-only | grep -iE '\.(env|pem|key|p12|pfx|jar|properties)$|credentials\.|id_rsa'
-# Must be 0 hits before commit.
+git diff --staged --name-only \
+  | grep -iE '\.env(\.[^/]*)?$|\.(pem|key|p12|pfx|dump)$|\.sql\.bak$|(^|/)(credentials|service-account)[^/]*\.json$|(^|/)id_(rsa|dsa|ecdsa|ed25519)|(^|/)\.npmrc$|(^|/)db_backup_' \
+  | grep -viE '\.env\.(example|sample|template)$|\.pub$'
 ```
 
 ### 7.5 Pre-commit mental checklist
