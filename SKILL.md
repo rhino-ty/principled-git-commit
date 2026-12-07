@@ -148,8 +148,6 @@ A commit message can be authored at three different surfaces depending on workfl
 
 **PDCA / Linear / Jira teams** with feature branches that pre-merge or fast-forward: the individual commit surface is canonical; PR title is informational.
 
-> **Practical**: if your team squash-merges, lint the PR title against §1.1 at PR creation (GitHub Action), and lint the PR description against §1.2. CI rejection at PR-creation time costs less than rejection at merge time.
-
 ---
 
 ## 2. Types
@@ -215,19 +213,7 @@ The **scope catalog** is project-specific — projects should record their actua
 
 ### 3.5 Non-Conventional formats are also valid
 
-Conventional Commits is the dominant format in modern web/JS projects but **not the only valid format**. The §0 founding principles (atomic, leaves-repo-green, why-over-what, imperative, searchable) apply equally to projects using:
-
-| Format | Example | Where it's used |
-|---|---|---|
-| **Kernel-style** (slash subsystem path, no parens) | `mm/oom_kill: avoid OOM-killer for processes with mm == NULL` | Linux kernel, Postgres, OpenBSD |
-| **Bracket-prefix** (older React / jQuery) | `[Component] fix focus restoration on dialog close` | older OSS projects, occasionally still seen |
-| **Tag-prefix** (Mozilla / Bug-numbered) | `Bug 1234567 - prevent leaked timer in async fetch` | Firefox, Mozilla projects |
-| **No-prefix imperative** (Linus's own style) | `Avoid double free in error path` | small projects, hobby repos |
-| **Issue-id prefix** | `ABC-1234: implement export endpoint` | Jira-mandated repos |
-
-This skill defaults to Conventional Commits because it's the most common in the surrounding ecosystem (skills.sh users, Claude/Copilot integrations, npm package conventions). But your dialect file (§13) can declare a different format — the principles still apply, only the surface vocabulary changes.
-
-If your project uses non-Conventional format, document it in dialect §1 alongside the regex/grammar your CI enforces. Consumers of `git interpret-trailers` and changelog generators may need wrapper scripts.
+Kernel-style `mm/oom_kill: avoid ...`, bracket `[Component] fix ...`, Mozilla `Bug 1234567 - ...`, Jira `ABC-1234: ...` and plain imperative `Avoid double free ...` are all legitimate house styles, and the §0 principles apply to them unchanged. This skill defaults to Conventional Commits only where a repo has no convention (§7.1); a repo on another format should state it, with the grammar its CI enforces, in dialect §1.
 
 ---
 
