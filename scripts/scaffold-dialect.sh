@@ -151,6 +151,9 @@ build_trailers() {
 # ─── Render ────────────────────────────────────────────────────────────
 
 DATE=$(date +%F)
+# Stamp the dialect with the installed skill version (SKILL.md frontmatter).
+SKILL_VERSION="$(awk -F'"' '/^  version:/ { print $2; exit }' "$SKILL_DIR/SKILL.md")"
+SKILL_VERSION="${SKILL_VERSION:-unknown}"
 
 DOMAIN_NOUNS_BLOCK=$(build_domain_nouns)
 SCOPE_CATALOG_BLOCK=$(build_scope_catalog)
@@ -168,7 +171,7 @@ TRAILERS_BLOCK=$(build_trailers)
 TMP_OUT="$(mktemp)"
 PGC_PROJECT_NAME="$PROJECT_NAME" \
 PGC_DATE="$DATE" \
-PGC_SKILL_VERSION="0.1.0" \
+PGC_SKILL_VERSION="$SKILL_VERSION" \
 PGC_DOMAIN_NOUNS="$DOMAIN_NOUNS_BLOCK" \
 PGC_SCOPE_CATALOG="$SCOPE_CATALOG_BLOCK" \
 PGC_WORKFLOW="$WORKFLOW_BLOCK" \
