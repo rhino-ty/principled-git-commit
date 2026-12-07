@@ -7,9 +7,12 @@
 #   git commit -m "..."                             # → wire as commit-msg hook (see below)
 #
 # Exit codes:
-#   0   message passes all checks
+#   0   no errors (warnings, if any, are printed to stderr)
 #   1   message has errors (commit should be aborted)
-#   2   message has warnings only (commit should proceed; emit advisories)
+#   2   usage error
+#
+# Warnings exit 0 because git aborts the commit on any non-zero commit-msg
+# hook exit, so a warning that exits 2 would block the commit it calls allowed.
 #
 # Wire as git hook (path assumes a global `npx skills add ... -g` install;
 # for a project install use "$PWD/.claude/skills/principled-git-commit/..."):
@@ -179,7 +182,7 @@ if (( ERRORS > 0 )); then
 elif (( WARNINGS > 0 )); then
   printf "${YELLOW}⚠ ${WARNINGS} warning(s) — commit allowed but consider revising${RESET}\n" >&2
   printf "  See %s for the full rules.\n" "$SKILL_MD" >&2
-  exit 2
+  exit 0
 else
   printf "${GREEN}✓ commit message passes universal §0-§14 checks${RESET}\n" >&2
   exit 0
