@@ -26,7 +26,7 @@ Terms that should NOT be translated to English in commit summaries or bodies. Ke
 
 ## 2. Scope Catalog (200-commit empirical, 2026-05)
 
-Top-frequency `type(scope)` patterns. Regenerate quarterly via `~/.claude/skills/principled-git-commit/scripts/analyze-history.sh 200`.
+Top-frequency `type(scope)` patterns. Regenerate quarterly via `~/.claude/skills/principled-git-commit/scripts/analyze-history.sh 200` (global `-g` install; use `.claude/skills/principled-git-commit/...` for a project install).
 
 | Scope | Frequency | Description |
 |---|:--:|---|

@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}} — Commit Dialect
 
-> Project-specific extensions to commit conventions. The **universal layer** lives in `~/.claude/skills/principled-git-commit/SKILL.md` (or `<project>/.claude/skills/principled-git-commit/SKILL.md` for project-level installs). Read that first.
+> Project-specific extensions to commit conventions. The **universal layer** lives in the installed skill folder: `~/.claude/skills/principled-git-commit/SKILL.md` for a global install (`npx skills add ... -g`), or `<project>/.claude/skills/principled-git-commit/SKILL.md` for a project install. Read that first. Script paths below (`scripts/...`) are relative to that skill folder.
 >
 > This dialect file extends the universal layer with **project-specific facts only** — domain proper nouns, custom scope catalog, custom trailers, workflow integrations. It never overrides universal principles or rules.
 
@@ -37,7 +37,7 @@ Terms that should NOT be translated. Keep in original script in summary and body
 
 ## 2. Scope Catalog (200-commit empirical)
 
-Top-frequency scopes from this repo's actual `git log`. Keep this section regenerated periodically via `~/.claude/skills/principled-git-commit/scripts/analyze-history.sh`.
+Top-frequency scopes from this repo's actual `git log`. Keep this section regenerated periodically via the skill's `scripts/analyze-history.sh` (run from the project root).
 
 {{SCOPE_CATALOG}}
 
@@ -50,7 +50,7 @@ Top-frequency scopes from this repo's actual `git log`. Keep this section regene
 > | `infra` | 11 | Terraform + GitHub Actions |
 > | `docs` | 16 | repo-level docs |
 >
-> Run `~/.claude/skills/principled-git-commit/scripts/analyze-history.sh 200` to derive your real catalog.
+> Run the skill's `scripts/analyze-history.sh 200` from the project root to derive your real catalog.
 
 ### 2.1 Sub-scopes in active use
 

@@ -11,7 +11,8 @@
 #   1   message has errors (commit should be aborted)
 #   2   message has warnings only (commit should proceed; emit advisories)
 #
-# Wire as git hook:
+# Wire as git hook (path assumes a global `npx skills add ... -g` install;
+# for a project install use "$PWD/.claude/skills/principled-git-commit/..."):
 #   ln -sf ~/.claude/skills/principled-git-commit/scripts/validate-commit-msg.sh \
 #          $(git rev-parse --git-dir)/hooks/commit-msg
 #
@@ -39,6 +40,15 @@
 #     check requires human judgment for full coverage
 
 set -euo pipefail
+
+# Locate the installed skill's SKILL.md for the verdict hint. Follow the
+# commit-msg hook symlink so this works for global and project installs alike.
+SELF="${BASH_SOURCE[0]}"
+while [[ -L "$SELF" ]]; do
+  LINK="$(readlink "$SELF")"
+  if [[ "$LINK" == /* ]]; then SELF="$LINK"; else SELF="$(dirname "$SELF")/$LINK"; fi
+done
+SKILL_MD="$(cd "$(dirname "$SELF")/.." && pwd)/SKILL.md"
 
 # ─── Color / TTY ──────────────────────────────────────────────────────
 if [[ -t 2 ]]; then
@@ -164,11 +174,11 @@ fi
 
 if (( ERRORS > 0 )); then
   printf "${RED}✗ ${ERRORS} error(s), ${WARNINGS} warning(s) — commit blocked${RESET}\n" >&2
-  printf "  See ~/.claude/skills/principled-git-commit/SKILL.md for the full rules.\n" >&2
+  printf "  See %s for the full rules.\n" "$SKILL_MD" >&2
   exit 1
 elif (( WARNINGS > 0 )); then
   printf "${YELLOW}⚠ ${WARNINGS} warning(s) — commit allowed but consider revising${RESET}\n" >&2
-  printf "  See ~/.claude/skills/principled-git-commit/SKILL.md for the full rules.\n" >&2
+  printf "  See %s for the full rules.\n" "$SKILL_MD" >&2
   exit 2
 else
   printf "${GREEN}✓ commit message passes universal §0-§14 checks${RESET}\n" >&2

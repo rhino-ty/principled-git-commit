@@ -207,13 +207,21 @@ function replace_all(s, token, value,    out, i) {
 
 mv "$TMP_OUT" "$OUTPUT_PATH"
 
+# Show the installed SKILL.md as a project-relative or ~ path, so the pointer
+# suggested below works for both project (.claude/skills) and -g installs.
+SKILL_MD_HINT="$SKILL_DIR/SKILL.md"
+case "$SKILL_MD_HINT" in
+  "$PWD"/*)  SKILL_MD_HINT="${SKILL_MD_HINT#"$PWD"/}" ;;
+  "$HOME"/*) SKILL_MD_HINT="~/${SKILL_MD_HINT#"$HOME"/}" ;;
+esac
+
 echo
 echo "✓ Dialect file written to: $OUTPUT_PATH"
 echo
 echo "Next steps:"
 echo "  1. Review the file and fill in any _(italicized placeholders)_"
 echo "  2. Add a pointer in your project's CLAUDE.md (or equivalent):"
-echo "     | Commit conventions (universal) | ~/.claude/skills/principled-git-commit/SKILL.md |"
+echo "     | Commit conventions (universal) | $SKILL_MD_HINT |"
 echo "     | Commit dialect (project)       | docs/references/COMMIT.md       |"
 echo "  3. Commit the dialect file:"
 echo "     git add $OUTPUT_PATH"

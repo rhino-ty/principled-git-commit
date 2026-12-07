@@ -628,8 +628,12 @@ This skill provides the universal layer. Project-specific extensions live in `<p
 
 ### 13.3 Generating a dialect
 
+Run the script from this skill's folder while the shell is in the project root:
+
 ```bash
-~/.claude/skills/principled-git-commit/scripts/scaffold-dialect.sh
+bash <skill-folder>/scripts/scaffold-dialect.sh
+# <skill-folder> = ~/.claude/skills/principled-git-commit   (global install, -g)
+#                = .claude/skills/principled-git-commit     (project install)
 ```
 
 Interactive prompt:
@@ -654,7 +658,7 @@ When this skill triggers:
 Companies with N repos that share trailers / scopes / workflow conventions can layer **three** levels instead of two:
 
 ```
-~/.claude/skills/principled-git-commit/SKILL.md   ← universal (this skill)
+<skill-folder>/SKILL.md                           ← universal (this skill)
 $ORG_HOME/COMMIT.md                               ← org-level dialect (intranet / template repo)
 <project>/docs/references/COMMIT.md               ← project-level dialect
 ```
