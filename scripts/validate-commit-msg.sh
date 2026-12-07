@@ -105,7 +105,9 @@ fi
 
 # Format: Conventional Commits OR kernel-style `path/path: ...` OR bracket-prefix `[X] ...`
 # (kernel + bracket variants downgraded to warning since not the default)
-if echo "$SUBJECT" | grep -qE '^(revert: )?[a-z]+(\([a-z0-9_/.,-]+\))?!?: .{1,}'; then
+# Scope is any non-empty text without parens or spaces: §3.2 sub-scopes keep
+# component case (`packages/ui/Table`) and dialects may use non-ASCII scopes.
+if echo "$SUBJECT" | grep -qE '^(revert: )?[a-z]+(\([^()[:space:]]+\))?!?: .{1,}'; then
   : # Conventional Commits — pass
 elif echo "$SUBJECT" | grep -qE '^[a-z][a-z0-9_-]*(/[a-z][a-z0-9_-]*)+: .{1,}'; then
   warn "subject uses kernel-style format ('subsystem/path: ...') — valid per §3.5 but document in dialect"
