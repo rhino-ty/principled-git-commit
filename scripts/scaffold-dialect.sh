@@ -13,6 +13,12 @@
 #   - Workflow integration (PDCA / Linear / Jira / none)
 #   - Custom trailers
 #
+# Non-interactive runs (an agent's shell has no TTY) pipe one answer per line,
+# in prompt order. If the output file already exists, put "y" first to
+# confirm the overwrite:
+#   printf '%s\n' "Acme" "BoardKit, 친구톡" "Y" "none" "Refs, Closes" \
+#     | bash <skill-folder>/scripts/scaffold-dialect.sh
+#
 # The generated file replaces template placeholders ({{PROJECT_NAME}}, etc.)
 # with answers and points users back to the universal SKILL.md.
 
@@ -32,12 +38,23 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 1
 fi
 
+# read under `set -e` exits silently at end of input; say which answer is missing.
+ask() {  # ask <var> [prompt]
+  local answer
+  if ! IFS= read -r -p "${2:-}" answer; then
+    echo "ERROR: stdin ended before the answer to: ${2:-$1}" >&2
+    echo "       Non-interactive runs must pipe every answer; see this script's header." >&2
+    exit 1
+  fi
+  printf -v "$1" '%s' "$answer"
+}
+
 OUTPUT_PATH="${1:-docs/references/COMMIT.md}"
 OUTPUT_DIR="$(dirname "$OUTPUT_PATH")"
 
 if [[ -f "$OUTPUT_PATH" ]]; then
   echo "WARNING: $OUTPUT_PATH already exists. Overwrite? [y/N]"
-  read -r confirm
+  ask confirm "Overwrite? [y/N] "
   [[ "$confirm" != "y" ]] && exit 0
 fi
 
@@ -45,20 +62,20 @@ mkdir -p "$OUTPUT_DIR"
 
 # ─── Prompts ──────────────────────────────────────────────────────────
 
-read -rp "Project name: " PROJECT_NAME
+ask PROJECT_NAME "Project name: "
 PROJECT_NAME="${PROJECT_NAME:-MyProject}"
 
 echo "Domain proper nouns to keep un-translated (comma-separated, blank for none):"
-read -r DOMAIN_NOUNS_RAW
+ask DOMAIN_NOUNS_RAW "Domain proper nouns: "
 
-read -rp "Run analyze-history.sh and embed scope catalog? [Y/n]: " RUN_ANALYZE
+ask RUN_ANALYZE "Run analyze-history.sh and embed scope catalog? [Y/n]: "
 RUN_ANALYZE="${RUN_ANALYZE:-Y}"
 
-read -rp "Workflow integration (pdca / linear / jira / none): " WORKFLOW
+ask WORKFLOW "Workflow integration (pdca / linear / jira / none): "
 WORKFLOW="${WORKFLOW:-none}"
 
 echo "Custom trailers (comma-separated, e.g., 'Refs,Closes,Flag,Storybook,Plan SC', blank for none):"
-read -r CUSTOM_TRAILERS_RAW
+ask CUSTOM_TRAILERS_RAW "Custom trailers: "
 
 # ─── Build sections ───────────────────────────────────────────────────
 

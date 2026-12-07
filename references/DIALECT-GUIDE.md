@@ -8,18 +8,19 @@ Run the script from this skill's folder while the shell is in the project root:
 
 ```bash
 bash <skill-folder>/scripts/scaffold-dialect.sh
-# <skill-folder> = ~/.claude/skills/principled-git-commit   (global install, -g)
-#                = .claude/skills/principled-git-commit     (project install)
+# <skill-folder> = the folder this skill was loaded from, e.g.
+#   ~/.claude/skills/principled-git-commit   (global install, -g)
+#   .claude/skills/principled-git-commit     (project install)
 ```
 
-Interactive prompt:
-1. Project name
-2. Domain proper nouns (comma-separated)
-3. Run `analyze-history.sh` to extract scope catalog from `git log`?
-4. Workflow integration (PDCA / Linear / Jira / none)
-5. Custom trailers
+It asks five questions: project name, domain proper nouns (comma-separated), whether to run `analyze-history.sh` for the scope catalog (`Y`/`n`), workflow integration (`pdca` / `linear` / `jira` / `none`), and custom trailers (comma-separated). Agent shells have no TTY, so collect the answers from the user first and pipe them, one per line, in that order (prepend `y` if `docs/references/COMMIT.md` already exists and the user agreed to overwrite it):
 
-Drops `docs/references/COMMIT.md` populated from `templates/DIALECT.template.md`.
+```bash
+printf '%s\n' "Acme" "BoardKit, 친구톡" "Y" "none" "Refs, Closes" \
+  | bash <skill-folder>/scripts/scaffold-dialect.sh
+```
+
+It writes `docs/references/COMMIT.md` from `templates/DIALECT.template.md`. If stdin runs out early it names the missing answer and leaves the output file untouched.
 
 ### 13.5 Org-level dialects (multi-repo organizations)
 
