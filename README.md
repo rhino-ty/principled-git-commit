@@ -31,36 +31,32 @@ Every principle in this skill calls out the AI-reader implication alongside the 
 ## Install
 
 ```bash
-npx skills add rhino-ty/principled-git-commit
+npx skills add rhino-ty/principled-git-commit -g   # all projects (~/.claude/skills)
+npx skills add rhino-ty/principled-git-commit      # this project only (.claude/skills)
 ```
 
 Auto-loads on next Claude Code session and triggers on keywords: `commit`, `git commit`, `stage`, `commit message`, `커밋`.
 
+A project install lands in `<project>/.claude/skills/principled-git-commit/`. Commit that folder if the team should pin the skill version per repo and get it on every fresh clone.
+
 To verify:
 
 ```bash
-ls ~/.claude/skills/principled-git-commit/
+ls ~/.claude/skills/principled-git-commit/     # global install (-g)
+ls .claude/skills/principled-git-commit/       # project install, from the project root
 # SKILL.md  lang/  templates/  scripts/  references/  examples/
 ```
 
-## Project-level install
-
-If a team needs to pin the skill version per repo (and have it land for new clones automatically), install at project level instead:
-
-```bash
-cd <project>
-npx skills add rhino-ty/principled-git-commit --project
-```
-
-This places the skill in `<project>/.claude/skills/principled-git-commit/` (repo-tracked). Project install **overrides** any global install of the same skill.
+Paths below are relative to that installed skill folder (`~/.claude/skills/principled-git-commit/` with `-g`, `<project>/.claude/skills/principled-git-commit/` otherwise).
 
 ## Generate a project dialect
 
-When you start a fresh project (or import this skill into an existing one), let the skill scaffold the dialect file:
+When you start a fresh project (or import this skill into an existing one), let the skill scaffold the dialect file. Run `scripts/scaffold-dialect.sh` from the installed skill folder while your shell is in the project root:
 
 ```bash
 cd <project>
-~/.claude/skills/principled-git-commit/scripts/scaffold-dialect.sh
+bash ~/.claude/skills/principled-git-commit/scripts/scaffold-dialect.sh   # global install (-g)
+bash .claude/skills/principled-git-commit/scripts/scaffold-dialect.sh     # project install
 ```
 
 This drops `docs/references/COMMIT.md` (a project-specific extension that points back to the skill) populated with:
@@ -75,7 +71,7 @@ Edit the result to match your project. The skill loads both `SKILL.md` and the p
 
 ## Language
 
-The skill ships with English prose in `SKILL.md` and an optional Korean prose variant under `lang/ko/SKILL.md`. Toggle via the skill's `args.lang` parameter or by editing the symlink in your install — see `lang/README.md`.
+The skill ships with English prose in `SKILL.md` and an optional Korean prose variant under `lang/ko/SKILL.md`. There is no runtime language switch: to make Korean the primary instruction file, copy `lang/ko/SKILL.md` over the installed `SKILL.md` with the recipe in [`lang/README.md`](lang/README.md) (Option B).
 
 The **convention itself** (English-default body, lowercase summary, imperative mood) does not change between language variants. Only the explanation prose differs.
 
