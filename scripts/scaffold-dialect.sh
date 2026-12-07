@@ -160,31 +160,45 @@ TRAILERS_BLOCK=$(build_trailers)
 # Render into a temp file, then move it to the output path. The template is
 # read-only input: never edit it in place, or every later run inherits the
 # previous run's answers instead of the {{PLACEHOLDERS}}.
+#
+# Values reach awk through ENVIRON, not `awk -v`: BSD/macOS awk (20200816)
+# aborts with "newline in string" on a multi-line -v value, and -v also
+# expands backslash escapes. index()/substr() replace tokens literally, so
+# `&` or `\` in an answer is copied as typed instead of read as regex syntax.
 TMP_OUT="$(mktemp)"
-awk -v pn="$PROJECT_NAME" \
-    -v dn="$DOMAIN_NOUNS_BLOCK" \
-    -v sc="$SCOPE_CATALOG_BLOCK" \
-    -v wf="$WORKFLOW_BLOCK" \
-    -v ct="$TRAILERS_BLOCK" \
-    -v dt="$DATE" \
-    -v sv="0.1.0" \
-'
+PGC_PROJECT_NAME="$PROJECT_NAME" \
+PGC_DATE="$DATE" \
+PGC_SKILL_VERSION="0.1.0" \
+PGC_DOMAIN_NOUNS="$DOMAIN_NOUNS_BLOCK" \
+PGC_SCOPE_CATALOG="$SCOPE_CATALOG_BLOCK" \
+PGC_WORKFLOW="$WORKFLOW_BLOCK" \
+PGC_TRAILERS="$TRAILERS_BLOCK" \
+awk '
+function replace_all(s, token, value,    out, i) {
+  out = ""
+  while ((i = index(s, token)) > 0) {
+    out = out substr(s, 1, i - 1) value
+    s = substr(s, i + length(token))
+  }
+  return out s
+}
 {
-  gsub(/\{\{PROJECT_NAME\}\}/, pn);
-  gsub(/\{\{DATE\}\}/, dt);
-  gsub(/\{\{SKILL_VERSION\}\}/, sv);
-  if (/\{\{DOMAIN_NOUNS\}\}/) { print dn; next }
-  if (/\{\{SCOPE_CATALOG\}\}/) { print sc; next }
-  if (/\{\{WORKFLOW_INTEGRATION\}\}/) { print wf; next }
-  if (/\{\{CUSTOM_TRAILERS\}\}/) { print ct; next }
-  if (/\{\{SUB_SCOPES\}\}/) { print "_(fill from analyze-history.sh sub-scopes section)_"; next }
-  if (/\{\{MULTI_SCOPE_EXAMPLES\}\}/) { print "_(fill from analyze-history.sh multi-scopes section)_"; next }
-  if (/\{\{FEATURE_SCOPES\}\}/) { print "_(list long-running feature names if applicable)_"; next }
-  if (/\{\{ACTIVE_TYPES\}\}/) { print "_(list types your project actually uses)_"; next }
-  if (/\{\{INACTIVE_TYPES\}\}/) { print "_(document why each unused type is omitted)_"; next }
-  if (/\{\{EXAMPLES\}\}/) { print "_(paste 2-3 good commits from this repo with annotations explaining why they work)_"; next }
-  if (/\{\{PROJECT_ANTI_PATTERNS\}\}/) { print "_(list project-specific patterns you have learned to avoid — e.g. translating proper nouns)_"; next }
-  print
+  line = $0
+  line = replace_all(line, "{{PROJECT_NAME}}", ENVIRON["PGC_PROJECT_NAME"])
+  line = replace_all(line, "{{DATE}}", ENVIRON["PGC_DATE"])
+  line = replace_all(line, "{{SKILL_VERSION}}", ENVIRON["PGC_SKILL_VERSION"])
+  if (index(line, "{{DOMAIN_NOUNS}}"))         { print ENVIRON["PGC_DOMAIN_NOUNS"]; next }
+  if (index(line, "{{SCOPE_CATALOG}}"))        { print ENVIRON["PGC_SCOPE_CATALOG"]; next }
+  if (index(line, "{{WORKFLOW_INTEGRATION}}")) { print ENVIRON["PGC_WORKFLOW"]; next }
+  if (index(line, "{{CUSTOM_TRAILERS}}"))      { print ENVIRON["PGC_TRAILERS"]; next }
+  if (index(line, "{{SUB_SCOPES}}"))           { print "_(fill from analyze-history.sh sub-scopes section)_"; next }
+  if (index(line, "{{MULTI_SCOPE_EXAMPLES}}")) { print "_(fill from analyze-history.sh multi-scopes section)_"; next }
+  if (index(line, "{{FEATURE_SCOPES}}"))       { print "_(list long-running feature names if applicable)_"; next }
+  if (index(line, "{{ACTIVE_TYPES}}"))         { print "_(list types your project actually uses)_"; next }
+  if (index(line, "{{INACTIVE_TYPES}}"))       { print "_(document why each unused type is omitted)_"; next }
+  if (index(line, "{{EXAMPLES}}"))             { print "_(paste 2-3 good commits from this repo with annotations explaining why they work)_"; next }
+  if (index(line, "{{PROJECT_ANTI_PATTERNS}}")) { print "_(list project-specific patterns you have learned to avoid — e.g. translating proper nouns)_"; next }
+  print line
 }
 ' "$TEMPLATE" > "$TMP_OUT"
 
