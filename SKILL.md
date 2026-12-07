@@ -434,7 +434,7 @@ Last block of the body, separated by one blank line. Format `Token: value`. Pars
 
 | Token | Use | Example |
 |---|---|---|
-| `Co-authored-by:` | Pair / AI co-authoring | `Co-authored-by: Claude <noreply@anthropic.com>` |
+| `Co-authored-by:` | Pair / AI co-authoring (§8.4) | `Co-authored-by: Claude <noreply@anthropic.com>` |
 | `Refs:` | Issue reference (no auto-close) | `Refs: #42` |
 | `Closes:` / `Fixes:` | GitHub auto-close | `Closes: #42` |
 | `Reviewed-by:` | Reviewer attribution | `Reviewed-by: Daniel <…>` |
@@ -464,7 +464,7 @@ These are not parsed by stock git tooling but are grep-friendly. Define yours in
 
 ### 8.4 AI co-authoring
 
-When an AI assistant materially shapes a commit, attribute it with a `Co-authored-by:` trailer, and follow any org policy that requires or forbids AI attribution (bake that policy into the project dialect). The when-to-add decision matrix, common tool identities, and the reasoning for AI readers live in [`references/AI-COAUTHORING.md`](references/AI-COAUTHORING.md).
+AI attribution is the user's and the tool's decision, not the message author's. When you are the AI writing the commit, use exactly the attribution your harness or the user configures (Claude Code appends its own trailer per its settings, and a user may turn it off); do not add or strip `Co-authored-by:` on your own. An org policy that requires or forbids AI attribution belongs in the dialect.
 
 ---
 

@@ -97,8 +97,7 @@ principled-git-commit/
 │   └── analyze-history.sh        # git log → scope catalog
 ├── references/
 │   ├── REFERENCES.md             # Source attribution (Conventional Commits, Tim Pope, awesome-copilot)
-│   ├── DIALECT-GUIDE.md          # SKILL.md §13 detail: scaffolding, org-level dialects, verification
-│   └── AI-COAUTHORING.md         # SKILL.md §8.4 detail: when to add Co-authored-by for AI tools
+│   └── DIALECT-GUIDE.md          # SKILL.md §13 detail: scaffolding, org-level dialects, verification
 └── examples/
     └── good-commits.md           # Annotated good/bad real commits
 ```
