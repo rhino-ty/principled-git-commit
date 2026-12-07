@@ -94,7 +94,8 @@ principled-git-commit/
 │   └── DIALECT.example.md        # Filled example (Acme Cloud — fictional pnpm monorepo + Linear + LaunchDarkly)
 ├── scripts/
 │   ├── scaffold-dialect.sh       # Interactive dialect generator
-│   └── analyze-history.sh        # git log → scope catalog
+│   ├── analyze-history.sh        # git log → scope catalog
+│   └── validate-commit-msg.sh    # Message linter, also usable as a commit-msg hook
 ├── references/
 │   ├── REFERENCES.md             # Source attribution (Conventional Commits, Tim Pope, awesome-copilot)
 │   └── DIALECT-GUIDE.md          # SKILL.md §13 detail: scaffolding, org-level dialects, verification
