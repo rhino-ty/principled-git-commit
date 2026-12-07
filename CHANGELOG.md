@@ -12,6 +12,10 @@ project-dialect tooling (template, scaffold script, analyze-history script).
 
 ## [0.1.6] — 2026-12-07
 
+### Added
+
+- `.claude-plugin/plugin.json`, so the skill installs as a Claude Code plugin from the `rhino-ty/skills` marketplace.
+
 ### Fixed
 
 - **`scripts/scaffold-dialect.sh` no longer edits its own template.** A

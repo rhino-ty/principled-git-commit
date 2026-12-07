@@ -1,0 +1,20 @@
+{
+  "name": "principled-git-commit",
+  "version": "0.1.6",
+  "description": "Conventional Commits plus a five-step commit workflow and per-project dialect scaffolding, written for git log, blame, bisect and AI readers.",
+  "author": {
+    "name": "Taeyeon Yoon",
+    "url": "https://github.com/rhino-ty"
+  },
+  "homepage": "https://github.com/rhino-ty/principled-git-commit",
+  "repository": "https://github.com/rhino-ty/principled-git-commit",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "commit",
+    "conventional-commits"
+  ],
+  "skills": [
+    "./"
+  ]
+}

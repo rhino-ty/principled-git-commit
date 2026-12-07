@@ -35,6 +35,13 @@ npx skills add rhino-ty/principled-git-commit -g   # all projects (~/.claude/ski
 npx skills add rhino-ty/principled-git-commit      # this project only (.claude/skills)
 ```
 
+Or as a Claude Code plugin, from the [rhino-ty/skills](https://github.com/rhino-ty/skills) marketplace:
+
+```
+/plugin marketplace add rhino-ty/skills
+/plugin install principled-git-commit@rhino-ty
+```
+
 Auto-loads on next Claude Code session and triggers on keywords: `commit`, `git commit`, `stage`, `commit message`, `커밋`.
 
 A project install lands in `<project>/.claude/skills/principled-git-commit/`. Commit that folder if the team should pin the skill version per repo and get it on every fresh clone.
