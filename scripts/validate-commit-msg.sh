@@ -139,6 +139,12 @@ case "$FIRST_WORD" in
     ;;
 esac
 
+# §1.1 Lowercase summary. Warn only: a leading proper noun (`Redis`) is legal.
+# An all-caps first word (`API`, `README`) is not flagged.
+if echo "$SUMMARY_AFTER_COLON" | grep -qE '^[A-Z][a-z]'; then
+  warn "summary starts with a capital ('${SUMMARY_AFTER_COLON%% *}') — lowercase unless it is a proper noun (§1.1)"
+fi
+
 # §0.5 Searchable — flag truly vague summaries
 case "$(echo "$SUMMARY_AFTER_COLON" | tr '[:upper:]' '[:lower:]')" in
   wip|"work in progress"|fix|bug|update|updates|change|changes|improve|improvements|"misc updates"|misc|"various fixes"|"small changes"|cleanup|tweaks)
