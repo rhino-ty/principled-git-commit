@@ -1,51 +1,21 @@
 ---
 name: principled-git-commit
 description: >
-  Conventional Commits 1.0.0 + best-practice workflow for git commit messages
-  that serve four readers — `git log` scanners, `git blame` tracers, `git bisect`
-  hunters, and AI agents (LLMs rebuilding context after `/clear`, reviewing PRs,
-  generating changelogs, answering natural-language history queries).
-
-  Five founding principles (atomic / leaves-repo-green / why-over-what /
-  imperative / searchable), five-step workflow (diff inspection → staging →
-  type decision tree → secrets blocklist → pre-commit checklist), explicit
-  Breaking-Change / Revert / Amend / Trailer protocols, and a dialect
-  scaffolder that generates per-project `docs/references/COMMIT.md` for
-  project-specific extensions (domain proper nouns, custom trailers like
-  `Refs:` / `Flag:` / `Plan SC:`, workflow hooks like PDCA / Linear /
-  Jira / squash-merge PRs).
-
-  ALWAYS trigger this skill when the user:
-  (1) asks to write, generate, or improve a commit message
-  (2) pastes a commit-message draft for review or critique
-  (3) asks "should I split this commit?" / "what type for this change?" /
-      "is this breaking?"
-  (4) is finishing a logical unit of work and about to run `git commit`
-  (5) mentions stage / staging / amend / revert / fixup / cherry-pick in a
-      commit-authoring context
-  (6) asks how to set up PDCA / Linear / Jira-driven auto-commits
-  (7) requests scaffolding a `COMMIT.md` dialect file for a project
-
-  Triggers (multi-lingual):
-  EN: commit, git commit, stage, commit message, breaking change,
-      conventional commits, revert, fixup, amend, cherry-pick, changelog
-  KO: 커밋, 깃 커밋, 스테이지, 커밋 메시지, 커밋 룰, 컨벤셔널 커밋, 리버트,
-      되돌리기, 어맨드, 커밋 컨벤션, 커밋 메시지 검토
-  JA: コミット, git コミット, ステージ, コミットメッセージ, ブレーキング
-      チェンジ, リバート, アメンド
-  ZH: 提交, git 提交, 暂存, 提交信息, 提交消息, 重大变更, 回滚, 修订
-  ES: commit, mensaje de commit, preparar, cambio incompatible, revertir
-  FR: commit, message de commit, indexer, changement incompatible, revert
-  DE: Commit, Commit-Nachricht, Staging, breaking change, revert
-  IT: commit, messaggio di commit, modifica incompatibile, revert
-
-  Do NOT trigger for: pure code generation unrelated to git, branch/merge/
-  rebase mechanics not about message authoring, CI/CD pipeline configuration,
-  or non-git version-control systems.
-
-  Audience: developers writing git commits. Use technical terms directly.
-  Korean prose variant available at `lang/ko/SKILL.md` for Korean-first readers
-  — the convention itself stays English-default regardless of variant.
+  Conventional Commits 1.0.0 plus a best-practice workflow for git commit
+  messages that serve four readers: `git log` scanners, `git blame` tracers,
+  `git bisect` hunters, and AI agents. Five principles (atomic,
+  leaves-repo-green, why-over-what, imperative, searchable), a five-step
+  workflow (diff inspection, staging, type decision tree, secrets blocklist,
+  pre-commit checklist), breaking-change / revert / amend / trailer
+  protocols, and a scaffolder for a per-project `COMMIT.md` dialect.
+  ALWAYS use when the user writes, reviews, or improves a commit
+  message; asks whether to split a commit, which type fits, or whether a
+  change is breaking; is about to run `git commit`; mentions stage / amend /
+  revert / fixup / cherry-pick while authoring a commit; or wants a COMMIT.md
+  dialect scaffolded. Triggers: commit, git commit, commit message,
+  conventional commits, breaking change, changelog, 커밋, 커밋 메시지,
+  コミット, 提交. Not for branch / merge / rebase mechanics, CI config, or
+  non-git VCS. More triggers under "When to use".
 license: MIT
 metadata:
   author: rhino-ty
@@ -57,6 +27,37 @@ metadata:
 > Universal commit conventions derived from Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + a 200-commit empirical study. Project-specific dialect (domain proper nouns, custom trailers, workflow integrations like PDCA) lives in the project's `docs/references/COMMIT.md` — see §15 Dialect Loading.
 >
 > **TL;DR**: `type(scope): summary` (≤100 chars, lowercase, imperative) + 1-2 line context + `- ` bullets (avg 16 lines). No `##` headers. English body by default. Atomic + leaves-repo-green + why-over-what.
+
+---
+
+## When to use
+
+ALWAYS apply this skill when the user:
+
+1. asks to write, generate, or improve a commit message
+2. pastes a commit-message draft for review or critique
+3. asks "should I split this commit?" / "what type for this change?" / "is this breaking?"
+4. is finishing a logical unit of work and about to run `git commit`
+5. mentions stage / staging / amend / revert / fixup / cherry-pick in a commit-authoring context
+6. asks how to set up PDCA / Linear / Jira-driven auto-commits
+7. requests scaffolding a `COMMIT.md` dialect file for a project
+
+Trigger keywords (multi-lingual):
+
+| Lang | Keywords |
+|---|---|
+| EN | commit, git commit, stage, commit message, breaking change, conventional commits, revert, fixup, amend, cherry-pick, changelog |
+| KO | 커밋, 깃 커밋, 스테이지, 커밋 메시지, 커밋 룰, 컨벤셔널 커밋, 리버트, 되돌리기, 어맨드, 커밋 컨벤션, 커밋 메시지 검토 |
+| JA | コミット, git コミット, ステージ, コミットメッセージ, ブレーキングチェンジ, リバート, アメンド |
+| ZH | 提交, git 提交, 暂存, 提交信息, 提交消息, 重大变更, 回滚, 修订 |
+| ES | commit, mensaje de commit, preparar, cambio incompatible, revertir |
+| FR | commit, message de commit, indexer, changement incompatible, revert |
+| DE | Commit, Commit-Nachricht, Staging, breaking change, revert |
+| IT | commit, messaggio di commit, modifica incompatibile, revert |
+
+Do NOT use for: pure code generation unrelated to git, branch / merge / rebase mechanics not about message authoring, CI/CD pipeline configuration, or non-git version-control systems.
+
+Audience: developers writing git commits; use technical terms directly. A Korean prose variant lives at `lang/ko/SKILL.md` for Korean-first readers. The convention itself stays English-default regardless of variant.
 
 ---
 

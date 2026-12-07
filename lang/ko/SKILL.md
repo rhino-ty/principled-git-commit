@@ -5,27 +5,13 @@ description: >
   type 결정 → secrets blocklist → 사전 체크리스트) + 5 founding principle
   (atomic / leaves-repo-green / why-over-what / imperative / searchable) +
   project dialect scaffolding. 커밋을 4 reader (`git log` 스캐너 / `git blame`
-  추적자 / `git bisect` 사냥꾼 / AI agent — `/clear` 컨텍스트 복원 / PR 리뷰 /
-  changelog 생성 / NL 질의)에게 동시에 도움되는 영구 history로 다룸.
-
-  본 파일은 한국어 prose 변형. 룰 자체 (영문 default body, lowercase summary,
-  imperative mood, atomic / why-over-what 등 §0 전 원칙)는 영문 SKILL.md와
-  동일 — 변형 무관.
-
-  ALWAYS trigger 조건은 영문 SKILL.md frontmatter §ALWAYS와 동일.
-
-  Triggers (multi-lingual):
-  EN: commit, git commit, stage, commit message, breaking change,
-      conventional commits, revert, fixup, amend, cherry-pick, changelog
-  KO: 커밋, 깃 커밋, 스테이지, 커밋 메시지, 커밋 룰, 컨벤셔널 커밋, 리버트,
-      되돌리기, 어맨드, 커밋 컨벤션, 커밋 메시지 검토
-  JA: コミット, git コミット, ステージ, コミットメッセージ, ブレーキング
-      チェンジ, リバート, アメンド
-  ZH: 提交, git 提交, 暂存, 提交信息, 提交消息, 重大变更, 回滚, 修订
-
-  Audience: 한국어를 모국어로 쓰는 개발자. §0 founding principle을 한국어로
-  먼저 잡고 싶은 사용자에게 적합. §1-§14 룰 자체는 영문 SKILL.md를 정본으로
-  참조 — 본 변형이 룰을 새로 정의하지 않음.
+  추적자 / `git bisect` 사냥꾼 / AI agent)에게 동시에 도움되는 영구 history로
+  다룸. 본 파일은 한국어 prose 변형이고 룰 자체는 영문 SKILL.md와 동일.
+  커밋 메시지 작성·검토, 커밋 분리·type·breaking 판단, `git commit` 직전,
+  amend / revert / fixup, COMMIT.md dialect 생성 요청 시 사용.
+  Triggers: commit, git commit, commit message, conventional commits,
+  커밋, 깃 커밋, 커밋 메시지, 커밋 컨벤션, 리버트, コミット, 提交.
+  전체 trigger 목록은 본문 「When to use」 참조.
 license: MIT
 metadata:
   author: rhino-ty
@@ -38,6 +24,23 @@ metadata:
 > Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + 200-commit 실측 분석을 통합한 보편 commit 컨벤션. 프로젝트 특화 dialect (도메인 고유명사, 커스텀 trailer, PDCA 같은 워크플로 통합)는 `<project>/docs/references/COMMIT.md`에 — §15 Dialect Loading 참조.
 >
 > **TL;DR**: `type(scope): summary` (≤100자, lowercase, imperative) + 1-2줄 컨텍스트 + `- ` bullet body (평균 16줄). `##` 헤더 X. body는 영문 default. atomic + leaves-repo-green + why-over-what.
+
+---
+
+## When to use
+
+ALWAYS trigger 조건은 영문 SKILL.md 「When to use」와 동일 (커밋 메시지 작성·개선 · 초안 검토 · 커밋 분리·type·breaking 판단 · `git commit` 직전 · stage / amend / revert / fixup / cherry-pick · PDCA / Linear / Jira 자동 커밋 설정 · COMMIT.md dialect 생성).
+
+Triggers (multi-lingual):
+
+| Lang | Keywords |
+|---|---|
+| EN | commit, git commit, stage, commit message, breaking change, conventional commits, revert, fixup, amend, cherry-pick, changelog |
+| KO | 커밋, 깃 커밋, 스테이지, 커밋 메시지, 커밋 룰, 컨벤셔널 커밋, 리버트, 되돌리기, 어맨드, 커밋 컨벤션, 커밋 메시지 검토 |
+| JA | コミット, git コミット, ステージ, コミットメッセージ, ブレーキングチェンジ, リバート, アメンド |
+| ZH | 提交, git 提交, 暂存, 提交信息, 提交消息, 重大变更, 回滚, 修订 |
+
+Audience: 한국어를 모국어로 쓰는 개발자. §0 founding principle을 한국어로 먼저 잡고 싶은 사용자에게 적합. §1-§14 룰 자체는 영문 SKILL.md를 정본으로 참조하며, 본 변형이 룰을 새로 정의하지 않음.
 
 ---
 
