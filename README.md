@@ -112,4 +112,4 @@ This skill stands on the shoulders of:
 - `github/awesome-copilot@git-commit` (workflow patterns, type detection, secrets blocklist)
 - `git interpret-trailers` (1.8.13+) for footer parsing
 
-Plus an empirical 200-commit log analysis that produced the length sweet-spot (avg 71-char summary, 16-line body) and the observation that `##` markdown headers in commit bodies are a 2.5%-of-commits outlier (and therefore noise rather than signal).
+Plus the author's 200-commit review of a private codebase, behind the ≤100-char lowercase summary and the no-`##`-headers body rule.

@@ -26,7 +26,7 @@ metadata:
 
 > Universal commit conventions derived from Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + a 200-commit empirical study. Project-specific dialect (domain proper nouns, custom trailers, workflow integrations like PDCA) lives in the project's `docs/references/COMMIT.md` — see §13 Project Dialect.
 >
-> **TL;DR**: `type(scope): summary` (≤100 chars, lowercase, imperative) + 1-2 line context + `- ` bullets (avg 16 lines). No `##` headers. English body by default. Atomic + leaves-repo-green + why-over-what.
+> **TL;DR**: `type(scope): summary` (≤100 chars, lowercase, imperative) + 1-2 line context + `- ` bullets. No `##` headers. English body by default. Atomic + leaves-repo-green + why-over-what.
 
 ---
 
@@ -150,19 +150,19 @@ type(scope): summary
 
 | Property | Rule | Note |
 |---|---|---|
-| Length | **≤100 chars recommended** (empirical avg 71, max 116) | Strict 50/72 not enforced — clarity beats brevity rule |
+| Length | **≤100 chars recommended** | Strict 50/72 not enforced — clarity beats brevity rule |
 | Form | `type(scope): summary` | Scope is optional but almost always specified |
-| Subject case | **lowercase** (`feat(...): add ...`) | 200/200 in study were lowercase. Proper nouns retain their case |
+| Subject case | **lowercase** (`feat(...): add ...`) | Proper nouns retain their case |
 | Language | **English by default**. Project-specific proper nouns (e.g., Korean product names) keep their original script — see project dialect | |
 | Trailing punctuation | none | |
 | Mood | imperative — see §0.4 | |
 
 ### 1.2 Body
 
-- **`- ` bullets dominate**. In the 200-commit study: 981 bullets vs 5 `##` headers — headers are an outlier and therefore noise.
+- **`- ` bullets**, not `##` headers (§5).
 - Section labels in plain text: `Verification:` / `Server:` / `Plan + Design:` (not `## Verification`).
 - `path: change` pattern (`server/src/foo.service.ts: rewrite`).
-- Average 16 lines. Anything past **80 lines** indicates a missed split — the commit probably bundles two intents (see §0.1).
+- Length follows the why, not a target (§4).
 - English-default; switch to native language only when nuance is irretrievable in English.
 
 ### 1.3 Three commit surfaces (commit / PR title / squash message)
@@ -262,17 +262,9 @@ If your project uses non-Conventional format, document it in dialect §1 alongsi
 
 ---
 
-## 4. Body Length Sweet Spot
+## 4. Body Length
 
-| Change scope | Body lines | Example |
-|---|:--:|---|
-| Single fix / style sweep | 0-2 | `fix(button): preserve focus ring on disabled state` (no body) |
-| Single concept | 5-10 | A focused fix or extraction |
-| Module-scale | 15-25 | Multi-file refactor or feature module |
-| Architecture change | 30-40 | New domain scaffolding, page rewrite |
-| Cross-cycle wrap | 50-80 (rare) | Plan + Design + first implementation in one commit |
-
-> Past 80 lines, you almost certainly should have split (§0.1).
+Length follows what the reader cannot get from the diff. A self-explanatory change (`fix(button): preserve focus ring on disabled state`) needs no body; a focused fix needs a line of why and a few bullets; a multi-module refactor needs more. Do not pad toward a line count. Past about 80 lines the commit almost certainly bundles two intents (§0.1).
 
 ---
 
@@ -286,7 +278,7 @@ If your project uses non-Conventional format, document it in dialect §1 alongsi
 | `**bold**` | ✅ sparingly | works in both raw and rendered |
 | `` `path/foo.ts` `` (backticks) | ✅ liberally | quote file/symbol names |
 | `Section:` plain label | ✅ | pairs with indented bullets |
-| `## Header` | ❌ avoid | renders as literal `## Foo` in `git log` (5/200 outlier) |
+| `## Header` | ❌ avoid | renders as literal `## Foo` in `git log` |
 | `### Sub-header` | ❌ | same |
 | Long fenced code blocks | ❌ | short snippets only; longer goes in linked file |
 | Tables (`|`) | △ occasional | small comparisons only; large tables belong in PR description |
@@ -627,7 +619,7 @@ When this skill triggers:
 - [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) — type/scope/body format, `!` and `BREAKING CHANGE:` notation
 - Tim Pope, ["A Note About Git Commit Messages"](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html) — imperative mood, summary/body structure
 - `github/awesome-copilot@git-commit` (29.6K installs) — workflow steps, type detection, secrets blocklist
-- Empirical 200-commit study (private codebase, 2026-05) — length sweet spots (avg 71-char summary, 16-line body), `##`-header outlier observation (5/200 = 2.5% of corpus), sub-scope (`/`) and multi-scope (`,`) conventions, module-tag pattern in long-running cycles
+- The author's 200-commit review of a private codebase (2026-05) — the ≤100-char lowercase summary, bullet bodies without `##` headers, sub-scope (`/`) and multi-scope (`,`) conventions, module-tag pattern in long-running cycles
 
 ---
 
