@@ -24,7 +24,7 @@ metadata:
 
 # Commit Conventions
 
-> Universal commit conventions derived from Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + a 200-commit empirical study. Project-specific dialect (domain proper nouns, custom trailers, workflow integrations like PDCA) lives in the project's `docs/references/COMMIT.md` — see §15 Dialect Loading.
+> Universal commit conventions derived from Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + a 200-commit empirical study. Project-specific dialect (domain proper nouns, custom trailers, workflow integrations like PDCA) lives in the project's `docs/references/COMMIT.md` — see §13 Project Dialect.
 >
 > **TL;DR**: `type(scope): summary` (≤100 chars, lowercase, imperative) + 1-2 line context + `- ` bullets (avg 16 lines). No `##` headers. English body by default. Atomic + leaves-repo-green + why-over-what.
 
@@ -242,7 +242,7 @@ feat(auth-rewrite-2026-q2): M1 — replace bcrypt with argon2id verifier
 feat(acme-pay-launch): wire Stripe Issuing webhook handler
 ```
 
-The **scope catalog** is project-specific — projects should record their actual high-frequency scopes in the dialect (see §15.2).
+The **scope catalog** is project-specific — projects should record their actual high-frequency scopes in the dialect (see §13.1).
 
 ### 3.5 Non-Conventional formats are also valid
 
