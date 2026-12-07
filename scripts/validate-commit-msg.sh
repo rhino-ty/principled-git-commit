@@ -34,7 +34,7 @@
 #   §6 Breaking changes:
 #     - if `BREAKING CHANGE:` footer present, validate it follows blank-line-then-trailer-block
 #   §7.4 Secrets (best-effort):
-#     - no `.env` / `password` / `api_key` / `bearer ...` literal in body
+#     - no `password=...` / `api_key: ...` value or `Bearer <token>` in body
 #
 # Caveats:
 #   - Imperative-mood detection is heuristic, not parser-level. False positives possible
@@ -160,9 +160,12 @@ if [[ -n "$BODY" ]]; then
     warn "body is ${BODY_LINES} lines (>80) — usually indicates a missed split (§4)"
   fi
 
-  # §7.4 Secrets — best-effort literal scan
-  if echo "$BODY" | grep -qiE '(^|[[:space:]])(\.env|password|api[_-]?key|secret[_-]?key|bearer[[:space:]]+[A-Za-z0-9._-]{20,})'; then
-    err "body appears to mention a secret value (.env / password / api_key / bearer token) — review and redact (§7.4)"
+  # §7.4 Secrets — best-effort scan for a pasted value, not for the words.
+  # Bodies of auth or config commits name `password` and `.env` all the time;
+  # only `key=value`, `key: "value"` or a bearer token is a leak. An unquoted
+  # `password: required` reads as prose, so it is left alone.
+  if echo "$BODY" | grep -qiE '(password|passwd|api[_-]?key|secret[_-]?key|access[_-]?token)[[:space:]]*(=[[:space:]]*["'"'"']?|:[[:space:]]*["'"'"'])[^[:space:]"'"'"']{8,}|bearer[[:space:]]+[A-Za-z0-9._-]{20,}'; then
+    err "body appears to contain a secret value (password= / api_key= / bearer token) — review and redact (§7.4)"
   fi
 fi
 
