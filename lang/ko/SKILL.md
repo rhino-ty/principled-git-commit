@@ -11,7 +11,7 @@ description: >
   amend / revert / fixup, COMMIT.md dialect 생성 요청 시 사용.
   Triggers: commit, git commit, commit message, conventional commits,
   커밋, 깃 커밋, 커밋 메시지, 커밋 컨벤션, 리버트, コミット, 提交.
-  전체 trigger 목록은 본문 「When to use」 참조.
+  브랜치·머지·리베이스 조작, changelog·릴리스 노트 생성, CI 설정에는 쓰지 않음.
 license: MIT
 metadata:
   author: rhino-ty
@@ -24,23 +24,6 @@ metadata:
 > Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + 200-commit 실측 분석을 통합한 보편 commit 컨벤션. 프로젝트 특화 dialect (도메인 고유명사, 커스텀 trailer, PDCA 같은 워크플로 통합)는 `<project>/docs/references/COMMIT.md`에 — §13 Project Dialect 참조.
 >
 > **TL;DR**: `type(scope): summary` (≤100자, lowercase, imperative) + 1-2줄 컨텍스트 + `- ` bullet body. `##` 헤더 X. body는 영문 default. atomic + leaves-repo-green + why-over-what.
-
----
-
-## When to use
-
-ALWAYS trigger 조건은 영문 SKILL.md 「When to use」와 동일 (커밋 메시지 작성·개선 · 초안 검토 · 커밋 분리·type·breaking 판단 · `git commit` 직전 · stage / amend / revert / fixup / cherry-pick · PDCA / Linear / Jira 자동 커밋 설정 · COMMIT.md dialect 생성).
-
-Triggers (multi-lingual):
-
-| Lang | Keywords |
-|---|---|
-| EN | commit, git commit, stage, commit message, breaking change, conventional commits, revert, fixup, amend, cherry-pick, changelog |
-| KO | 커밋, 깃 커밋, 스테이지, 커밋 메시지, 커밋 룰, 컨벤셔널 커밋, 리버트, 되돌리기, 어맨드, 커밋 컨벤션, 커밋 메시지 검토 |
-| JA | コミット, git コミット, ステージ, コミットメッセージ, ブレーキングチェンジ, リバート, アメンド |
-| ZH | 提交, git 提交, 暂存, 提交信息, 提交消息, 重大变更, 回滚, 修订 |
-
-Audience: 한국어를 모국어로 쓰는 개발자. §0 founding principle을 한국어로 먼저 잡고 싶은 사용자에게 적합. §1-§14 룰 자체는 영문 SKILL.md를 정본으로 참조하며, 본 변형이 룰을 새로 정의하지 않음.
 
 ---
 
@@ -119,7 +102,7 @@ Summary는 명령형. git 자체 메시지(`Merge`, `Revert`)와 통일.
 
 단, 저장소에 이미 정해진 규칙(`docs/references/COMMIT.md` · commitlint 설정 · 최근 `git log` 스타일)이 이 스킬 기본값과 다르면 저장소를 따른다 (§7.1). 기본값은 규칙이 없는 저장소용이다. 초안은 `scripts/validate-commit-msg.sh` 로 기계적 규칙을 먼저 검사한다 (§7.5).
 
-§1 Format / §2 Types / §3 Scopes / §4 Body Length / §5 Markdown / §6 Breaking Changes / §7 Workflow / §8 Trailers / §9 Amend/Fixup / §10 Reverts / §11 Anti-patterns / §12 Quick Reference / §13 Project Dialect / §14 Source Attribution — 영문 SKILL.md 참조.
+§1 Format / §2 Types / §3 Scopes / §4 Body Length / §5 Markdown / §6 Breaking Changes / §7 Workflow / §8 Trailers / §9 Amend/Fixup / §10 Reverts / §11 Anti-patterns / §13 Project Dialect / §14 Source Attribution — 영문 SKILL.md 참조.
 
 본 변형은 **§0 principle 본문만 한국어로 작성**해 한국어 사용자가 founding rule 의도를 한 번에 이해하도록 함. 나머지는 매 trigger마다 한국어로 옮길 가치보다 영문 정합성이 더 큼 — git tooling, AI 모델, 외부 contributor 모두 영문 기대.
 

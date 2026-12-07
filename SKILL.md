@@ -13,9 +13,9 @@ description: >
   change is breaking; is about to run `git commit`; mentions stage / amend /
   revert / fixup / cherry-pick while authoring a commit; or wants a COMMIT.md
   dialect scaffolded. Triggers: commit, git commit, commit message,
-  conventional commits, breaking change, changelog, 커밋, 커밋 메시지,
-  コミット, 提交. Not for branch / merge / rebase mechanics, CI config, or
-  non-git VCS. More triggers under "When to use".
+  conventional commits, breaking change, 커밋, 커밋 메시지, コミット, 提交.
+  Not for branch / merge / rebase mechanics, changelog or release-note
+  generation, CI config, or non-git VCS.
 license: MIT
 metadata:
   author: rhino-ty
@@ -27,37 +27,6 @@ metadata:
 > Universal commit conventions derived from Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + a 200-commit empirical study. Project-specific dialect (domain proper nouns, custom trailers, workflow integrations like PDCA) lives in the project's `docs/references/COMMIT.md` — see §13 Project Dialect.
 >
 > **TL;DR**: `type(scope): summary` (≤100 chars, lowercase, imperative) + 1-2 line context + `- ` bullets. No `##` headers. English body by default. Atomic + leaves-repo-green + why-over-what.
-
----
-
-## When to use
-
-ALWAYS apply this skill when the user:
-
-1. asks to write, generate, or improve a commit message
-2. pastes a commit-message draft for review or critique
-3. asks "should I split this commit?" / "what type for this change?" / "is this breaking?"
-4. is finishing a logical unit of work and about to run `git commit`
-5. mentions stage / staging / amend / revert / fixup / cherry-pick in a commit-authoring context
-6. asks how to set up PDCA / Linear / Jira-driven auto-commits
-7. requests scaffolding a `COMMIT.md` dialect file for a project
-
-Trigger keywords (multi-lingual):
-
-| Lang | Keywords |
-|---|---|
-| EN | commit, git commit, stage, commit message, breaking change, conventional commits, revert, fixup, amend, cherry-pick, changelog |
-| KO | 커밋, 깃 커밋, 스테이지, 커밋 메시지, 커밋 룰, 컨벤셔널 커밋, 리버트, 되돌리기, 어맨드, 커밋 컨벤션, 커밋 메시지 검토 |
-| JA | コミット, git コミット, ステージ, コミットメッセージ, ブレーキングチェンジ, リバート, アメンド |
-| ZH | 提交, git 提交, 暂存, 提交信息, 提交消息, 重大变更, 回滚, 修订 |
-| ES | commit, mensaje de commit, preparar, cambio incompatible, revertir |
-| FR | commit, message de commit, indexer, changement incompatible, revert |
-| DE | Commit, Commit-Nachricht, Staging, breaking change, revert |
-| IT | commit, messaggio di commit, modifica incompatibile, revert |
-
-Do NOT use for: pure code generation unrelated to git, branch / merge / rebase mechanics not about message authoring, CI/CD pipeline configuration, or non-git version-control systems.
-
-Audience: developers writing git commits; use technical terms directly. A Korean prose variant lives at `lang/ko/SKILL.md` for Korean-first readers. The convention itself stays English-default regardless of variant.
 
 ---
 
@@ -525,57 +494,14 @@ Refs: #INC-2031
 
 ## 11. Anti-patterns
 
+Patterns §0-§9 do not already rule out:
+
 | Anti-pattern | Why bad | Replacement |
 |---|---|---|
-| `## ` headers in body | renders raw, 5/200 outlier in study | plain `Section:` label |
 | Listing every file in body | noise — `git show --stat` covers it | concept-level grouping |
-| 80+ line body for single-module change | reviewer fatigue, scope creep | split |
-| `update files` / `wip` / `fix bug` / `improve form` (vague summary) | violates §0.5 — `git log --grep` blind, AI embedding noisy, blame meaningless | scope path + concrete noun + function/component name |
-| Mixing concerns (auth fix + style + docs) | violates §0.1, breaks bisect | atomic commits |
 | Native-language summary in monolingual prose | grep-unfriendly, AI cross-lingual cost | English + project-defined proper nouns only |
 | **Partial native-language drift** — body/summary creeps into native prose beyond the dialect whitelist (e.g., `docs: lifecycle 책임 분리 + adapter parity` where only `친구톡`-style nouns are whitelisted) | LLM reading recent `git log` sees whitelisted native terms → over-generalizes to "native prose is OK" → drift compounds across cycles. Affects any locale where the dialect lists native proper nouns (ko / ja / zh / es / de / pt / ...) | Dialect MUST pair the whitelist with an explicit inverse rule ("default = English; native only for §1 whitelist"). Concrete drift examples per language help (책임 분리 → responsibility separation, 責任分離 → responsibility separation, separación de responsabilidades → responsibility separation). See §13.1 dialect guide + §13.6 verification in `references/DIALECT-GUIDE.md` |
 | `--no-verify` / amending published commits | hook bypass / blame breakage | §9 — new commit fix-up |
-| `git add -A` blanket staging | risks secrets and unrelated files | explicit path stage |
-| Body restates the diff (WHAT only) | violates §0.3 | center the WHY |
-| Past or progressive tense (`added`, `adding`) | violates §0.4 | imperative `add` |
-| Missing BREAKING CHANGE annotation | callers unaware | §6 `!` or footer |
-| WIP / "next commit will fix" | violates §0.2 | green build before commit |
-
----
-
-## 12. Quick Reference
-
-```
-✅ § Principles (4 readers: log-scanner / blame / bisect / AI agent)
-   atomic / leaves-repo-green / why-over-what / imperative / searchable
-
-✅ § Format
-   type(scope): summary           ← lowercase, ≤100 chars, imperative
-   <blank>
-   1-2 line context (why)
-   <blank>
-   - bullet (concept-level)
-   - bullet
-   <blank>
-   Verification: ...              ← optional
-   <blank>
-   Token: value                   ← trailers (Refs / BREAKING CHANGE / dialect tokens)
-
-✅ § Workflow (5-step)
-   1. Inspect diff (git diff / --staged / status --porcelain)
-   2. Stage (explicit path / glob / -p hunks / directory)
-   3. Decide type (§7.3 tree)
-   4. Secrets grep (§7.4)
-   5. Pre-commit checklist (tsc + lint + build + console.log + atomic)
-
-✅ § Auto-commit boundary signals (project-defined)
-   Project dialect declares phase boundaries (e.g., PDCA Plan/Design/Do/Check/Act).
-   Push / force / rebase / branch deletion remain user-triggered.
-
-❌ ## headers / 80+ line single-module / "update"·"wip" / mixed concerns
-❌ amending published commits / --no-verify / git add -A
-❌ WHAT-only body / past tense summary / missing BREAKING annotation
-```
 
 ---
 
@@ -595,7 +521,7 @@ This skill provides the universal layer. Project-specific extensions live in `<p
 
 ### 13.2 What does NOT go in the dialect
 
-- Anything in this skill's §0-§12 — the universal layer is the source of truth
+- Anything in this skill's §0-§11 — the universal layer is the source of truth
 - New principles — if you find a generalizable principle, contribute it back to the skill instead
 
 ### 13.3 Generating, layering, and verifying a dialect
