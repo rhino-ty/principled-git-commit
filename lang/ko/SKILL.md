@@ -117,6 +117,8 @@ Summary는 명령형. git 자체 메시지(`Merge`, `Revert`)와 통일.
 
 §1-§14 모든 룰은 영문 SKILL.md와 **동일**. 본 ko 변형은 prose 설명만 한국어. 룰 자체 (lowercase summary, imperative, English body 정책 등)는 변형 무관.
 
+단, 저장소에 이미 정해진 규칙(`docs/references/COMMIT.md` · commitlint 설정 · 최근 `git log` 스타일)이 이 스킬 기본값과 다르면 저장소를 따른다 (§7.1). 기본값은 규칙이 없는 저장소용이다. 초안은 `scripts/validate-commit-msg.sh` 로 기계적 규칙을 먼저 검사한다 (§7.5).
+
 §1 Format / §2 Types / §3 Scopes / §4 Body Length / §5 Markdown / §6 Breaking Changes / §7 Workflow / §8 Trailers / §9 Amend/Fixup / §10 Reverts / §11 Anti-patterns / §12 Quick Reference / §13 Project Dialect / §14 Source Attribution — 영문 SKILL.md 참조.
 
 본 변형은 **§0 principle 본문만 한국어로 작성**해 한국어 사용자가 founding rule 의도를 한 번에 이해하도록 함. 나머지는 매 trigger마다 한국어로 옮길 가치보다 영문 정합성이 더 큼 — git tooling, AI 모델, 외부 contributor 모두 영문 기대.

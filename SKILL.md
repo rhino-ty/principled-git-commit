@@ -336,9 +336,11 @@ Update all import paths.
 
 The five-step flow that produces a green-build atomic commit.
 
-### 7.1 Inspect the diff first
+### 7.1 Inspect the diff and the house rules first
 
-Stage and type decisions both flow from this. Don't guess — read the diff.
+Stage and type decisions both flow from the diff. Don't guess — read it.
+
+Before drafting, read the repo's own rules: `docs/references/COMMIT.md` (the dialect, §13), a commitlint config (`commitlint.config.*`, `.commitlintrc*`), and `git log -15 --format=%s`. Where the repo's established convention differs from this skill's defaults (format, subject case, language, length), follow the repo. The defaults here are for repos without a convention; one commit in a foreign style splits `git log --grep` results and breaks whatever commit tooling the repo already runs.
 
 | Situation | Command |
 |---|---|
@@ -403,7 +405,14 @@ git diff --staged --name-only | grep -iE '\.(env|pem|key|p12|pfx|jar|properties)
 
 ### 7.5 Pre-commit mental checklist
 
-After §7.1-§7.4 pass, do a final sanity sweep:
+Lint the drafted message with the bundled script first. It checks the mechanical rules (format, subject case and length, past tense, `##` headers, body length, pasted secret values), so the sweep below can focus on judgment. Skip it when the repo's convention is not Conventional Commits.
+
+```bash
+bash <this skill's folder>/scripts/validate-commit-msg.sh msg.txt   # or: ... --stdin < msg.txt
+# exit 1 = errors to fix; warnings print to stderr but exit 0
+```
+
+Then do a final sanity sweep:
 
 ```
 [ ] Atomic — one commit = one intent (no split required)              §0.1
@@ -417,7 +426,6 @@ After §7.1-§7.4 pass, do a final sanity sweep:
 [ ] No secrets (§7.4 grep returns 0)
 [ ] No console.log / debugger statements
 [ ] Explicit path stage (not `git add -A`)                            §7.2
-[ ] Subject ≤100 chars, body avg 16 lines, zero `##` headers          §1, §5
 [ ] BREAKING CHANGE annotated if compatibility broken                 §6
 [ ] Hook failure → fix and create NEW commit (do not amend)           §9
 ```
@@ -609,8 +617,8 @@ Read [`references/DIALECT-GUIDE.md`](references/DIALECT-GUIDE.md) when scaffoldi
 When this skill triggers:
 
 1. Load `SKILL.md` (this file) — universal layer
-2. Detect `<project>/docs/references/COMMIT.md` — if present, load and apply on top
-3. If no dialect exists and the user is about to commit substantial work, offer to scaffold
+2. Detect `<project>/docs/references/COMMIT.md` — if present, load and apply on top; without one, the repo's existing style still wins (§7.1)
+3. If no dialect exists, do not offer to scaffold one on a routine commit; scaffold when the user asks (§13.3)
 
 ---
 
