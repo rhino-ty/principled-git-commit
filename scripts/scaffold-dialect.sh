@@ -157,21 +157,9 @@ SCOPE_CATALOG_BLOCK=$(build_scope_catalog)
 WORKFLOW_BLOCK=$(build_workflow)
 TRAILERS_BLOCK=$(build_trailers)
 
-# Use Perl for safe multi-line replacement (sed struggles with newlines portably)
-perl -i.bak -pe '
-  BEGIN {
-    $project = $ENV{PROJECT_NAME};
-    $date    = $ENV{DATE};
-  }
-  s/\{\{PROJECT_NAME\}\}/$project/g;
-  s/\{\{DATE\}\}/$date/g;
-  s/\{\{SKILL_VERSION\}\}/0.1.0/g;
-' \
-  PROJECT_NAME="$PROJECT_NAME" DATE="$DATE" \
-  -- "$TEMPLATE" >/dev/null 2>&1 || true
-
-# Render — use awk to substitute the larger blocks (Perl one-liner above
-# only handles short single-line tokens reliably across shells)
+# Render into a temp file, then move it to the output path. The template is
+# read-only input: never edit it in place, or every later run inherits the
+# previous run's answers instead of the {{PLACEHOLDERS}}.
 TMP_OUT="$(mktemp)"
 awk -v pn="$PROJECT_NAME" \
     -v dn="$DOMAIN_NOUNS_BLOCK" \
@@ -201,7 +189,6 @@ awk -v pn="$PROJECT_NAME" \
 ' "$TEMPLATE" > "$TMP_OUT"
 
 mv "$TMP_OUT" "$OUTPUT_PATH"
-rm -f "$TEMPLATE.bak"
 
 echo
 echo "✓ Dialect file written to: $OUTPUT_PATH"
