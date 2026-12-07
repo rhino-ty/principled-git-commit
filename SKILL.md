@@ -19,7 +19,7 @@ description: >
 license: MIT
 metadata:
   author: rhino-ty
-  version: "0.1.6"
+  version: "0.1.7"
 ---
 
 # Commit Conventions

@@ -1,6 +1,6 @@
 {
   "name": "principled-git-commit",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Conventional Commits plus a five-step commit workflow and per-project dialect scaffolding, written for git log, blame, bisect and AI readers.",
   "author": {
     "name": "Taeyeon Yoon",

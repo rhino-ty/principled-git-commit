@@ -12,9 +12,46 @@ project-dialect tooling (template, scaffold script, analyze-history script).
 
 ## [Unreleased]
 
+## [0.1.7] — 2026-12-07
+
 ### Added
 
 - Plugin icon (`.claude-plugin/icon.png`, 1024×1024) for the Claude plugin directory listing.
+- `validate-commit-msg.sh` warns on a capitalized summary (the §1.1 check its
+  header promised but never ran).
+
+### Fixed
+
+- **`validate-commit-msg.sh` as a commit-msg hook.** Warnings exited 2, which
+  git treats as a failed hook, so "commit allowed" commits were blocked.
+  Warnings now exit 0. Git comment stripping no longer deletes `## ` lines,
+  so the §5 header check fires on message files.
+- **`validate-commit-msg.sh` false positives.** Any body naming `password` or
+  `.env` was an error; only `key=value`, `key: "value"` and bearer tokens are
+  now. Mixed-case and non-ASCII scopes (`packages/ui/Table`, §3.2's own
+  example) no longer fail the format check.
+- **`scaffold-dialect.sh` in agent shells.** Without a TTY the first `read`
+  exited 1 silently; it now names the missing answer, and the header and
+  `references/DIALECT-GUIDE.md` document the piped form.
+- **§7.4 secrets grep** now covers every blocklist row (`.env.local`,
+  `id_ed25519`, `.npmrc`, dumps) and stops flagging `*.properties`.
+- **§1.3 squash surfaces.** GitHub's default squash body is the commit list,
+  not the PR description; added the `gh api` query for the repo setting.
+
+### Changed
+
+- **Repo conventions first.** §7.1 reads `COMMIT.md`, commitlint config and
+  recent `git log` before drafting, and the repo's style beats these
+  defaults; §7.5 runs `validate-commit-msg.sh`; §13.4 no longer offers a
+  dialect on every commit. Mirrored in `lang/ko`.
+- **§8.4 AI co-authoring** defers to the harness and user configuration.
+  `references/AI-COAUTHORING.md` (unsourced 30% rule, unverified identities)
+  is removed.
+- **Body length.** The per-commit "avg 16 lines" target and the §4 length
+  bands are gone; length follows the why, >80 lines still signals a split.
+- **Trimmed.** Body trigger tables (both variants), §12 Quick Reference,
+  §11 rows that restated §0-§9, and the §3.5 format table. The description
+  drops the `changelog` trigger and excludes changelog generation.
 
 ## [0.1.6] — 2026-12-07
 
