@@ -10,6 +10,12 @@ trailer format) is upstream-stable, so most changes here will be about
 empirical refinements (length sweet-spot data, anti-pattern catalog) and
 project-dialect tooling (template, scaffold script, analyze-history script).
 
+## [Unreleased]
+
+### Added
+
+- Plugin icon (`.claude-plugin/icon.png`, 1024×1024) for the Claude plugin directory listing.
+
 ## [0.1.6] — 2026-12-07
 
 ### Added
