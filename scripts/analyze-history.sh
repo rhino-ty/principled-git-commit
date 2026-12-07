@@ -64,11 +64,13 @@ git log -n "$N" --no-merges --format='%s' \
 echo
 
 echo "--- Body length stats (lines) ---"
+# `format:` (not the default `tformat:`) omits the trailing terminator, so an
+# empty body counts as 0 lines instead of 1 and empty_body can be non-zero.
 git log -n "$N" --no-merges --format='%H' \
   | while read -r h; do
-      git log -1 --format='%b' "$h" | wc -l | tr -d ' '
+      git log -1 --format='format:%b' "$h" | wc -l | tr -d ' '
     done \
-  | awk 'BEGIN{c=0; s=0; bigs=0} {c++; s+=$1; if($1>max)max=$1; if($1>50)bigs++; if($1==0)empty++} END{print "  count="c, "avg="int(s/c), "max="max, "empty_body="empty, ">50_lines="bigs}'
+  | awk 'BEGIN{c=0; s=0; max=0; bigs=0; empty=0} {c++; s+=$1; if($1>max)max=$1; if($1>50)bigs++; if($1==0)empty++} END{print "  count="c, "avg="(c ? int(s/c) : 0), "max="max, "empty_body="empty, ">50_lines="bigs}'
 echo
 
 echo "--- Markdown ## header usage in bodies ---"
