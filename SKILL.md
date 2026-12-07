@@ -460,40 +460,9 @@ These are not parsed by stock git tooling but are grep-friendly. Define yours in
 - No blank lines inside the trailer block — tokens run consecutively
 - `Signed-off-by:` only when the project enforces DCO
 
-### 8.4 AI co-authoring (Claude / Copilot / Cursor / Gemini)
+### 8.4 AI co-authoring
 
-When an AI assistant materially shapes a commit, attribute via `Co-authored-by:` so credit and traceability survive in `git log` and `git shortlog`. This is increasingly common practice as agentic tools take a larger share of authorship.
-
-**When to add the trailer**:
-
-| Scenario | `Co-authored-by:`? |
-|---|:--:|
-| AI wrote ≥30% of the diff (substantial code generation, not just suggestions) | ✅ |
-| AI proposed the architecture / approach that shaped the commit | ✅ |
-| AI authored the commit message itself, with you accepting most of it | ✅ |
-| AI auto-completed individual lines (Copilot inline suggestions) without architectural input | ❌ |
-| AI explained an API or pointed at docs but you wrote the code | ❌ |
-| AI ran a refactor command (e.g., rename) — purely mechanical | ❌ |
-
-**Common identities** (use whichever your tool documents — the email is canonical for GitHub coauthor rendering):
-
-```
-Co-authored-by: Claude <noreply@anthropic.com>
-Co-authored-by: GitHub Copilot <copilot@github.com>
-Co-authored-by: Cursor <noreply@cursor.com>
-Co-authored-by: Gemini Code Assist <noreply@google.com>
-```
-
-**Multiple AI tools or pair-with-AI**: list all coauthors, one per line:
-
-```
-Co-authored-by: Alex Kim <alex@example.com>
-Co-authored-by: Claude <noreply@anthropic.com>
-```
-
-**Why this matters for AI agents reading history**: the `Co-authored-by:` trailer is one of the strongest signals for an AI agent rebuilding context after `/clear` to know that *another agent* shaped a commit. It informs review weight, debugging hypotheses ("hallucination might be the bug source"), and credit attribution. Skipping the trailer when AI authored substantial work is misleading to the next AI reader as much as to humans.
-
-> **Org policy**: some companies require explicit AI attribution for compliance / IP review; some require it stay out of public history for IP-cleanroom reasons. Check your company policy and bake it into the project dialect.
+When an AI assistant materially shapes a commit, attribute it with a `Co-authored-by:` trailer, and follow any org policy that requires or forbids AI attribution (bake that policy into the project dialect). The when-to-add decision matrix, common tool identities, and the reasoning for AI readers live in [`references/AI-COAUTHORING.md`](references/AI-COAUTHORING.md).
 
 ---
 
@@ -562,7 +531,7 @@ Refs: #INC-2031
 | `update files` / `wip` / `fix bug` / `improve form` (vague summary) | violates §0.5 — `git log --grep` blind, AI embedding noisy, blame meaningless | scope path + concrete noun + function/component name |
 | Mixing concerns (auth fix + style + docs) | violates §0.1, breaks bisect | atomic commits |
 | Native-language summary in monolingual prose | grep-unfriendly, AI cross-lingual cost | English + project-defined proper nouns only |
-| **Partial native-language drift** — body/summary creeps into native prose beyond the dialect whitelist (e.g., `docs: lifecycle 책임 분리 + adapter parity` where only `친구톡`-style nouns are whitelisted) | LLM reading recent `git log` sees whitelisted native terms → over-generalizes to "native prose is OK" → drift compounds across cycles. Affects any locale where the dialect lists native proper nouns (ko / ja / zh / es / de / pt / ...) | Dialect MUST pair the whitelist with an explicit inverse rule ("default = English; native only for §1 whitelist"). Concrete drift examples per language help (책임 분리 → responsibility separation, 責任分離 → responsibility separation, separación de responsabilidades → responsibility separation). See §13.1 dialect guide + §13.6 verification |
+| **Partial native-language drift** — body/summary creeps into native prose beyond the dialect whitelist (e.g., `docs: lifecycle 책임 분리 + adapter parity` where only `친구톡`-style nouns are whitelisted) | LLM reading recent `git log` sees whitelisted native terms → over-generalizes to "native prose is OK" → drift compounds across cycles. Affects any locale where the dialect lists native proper nouns (ko / ja / zh / es / de / pt / ...) | Dialect MUST pair the whitelist with an explicit inverse rule ("default = English; native only for §1 whitelist"). Concrete drift examples per language help (책임 분리 → responsibility separation, 責任分離 → responsibility separation, separación de responsabilidades → responsibility separation). See §13.1 dialect guide + §13.6 verification in `references/DIALECT-GUIDE.md` |
 | `--no-verify` / amending published commits | hook bypass / blame breakage | §9 — new commit fix-up |
 | `git add -A` blanket staging | risks secrets and unrelated files | explicit path stage |
 | Body restates the diff (WHAT only) | violates §0.3 | center the WHY |
@@ -627,24 +596,13 @@ This skill provides the universal layer. Project-specific extensions live in `<p
 - Anything in this skill's §0-§12 — the universal layer is the source of truth
 - New principles — if you find a generalizable principle, contribute it back to the skill instead
 
-### 13.3 Generating a dialect
+### 13.3 Generating, layering, and verifying a dialect
 
-Run the script from this skill's folder while the shell is in the project root:
+Read [`references/DIALECT-GUIDE.md`](references/DIALECT-GUIDE.md) when scaffolding a dialect, layering org-level dialects, or auditing dialect enforcement:
 
-```bash
-bash <skill-folder>/scripts/scaffold-dialect.sh
-# <skill-folder> = ~/.claude/skills/principled-git-commit   (global install, -g)
-#                = .claude/skills/principled-git-commit     (project install)
-```
-
-Interactive prompt:
-1. Project name
-2. Domain proper nouns (comma-separated)
-3. Run `analyze-history.sh` to extract scope catalog from `git log`?
-4. Workflow integration (PDCA / Linear / Jira / none)
-5. Custom trailers
-
-Drops `docs/references/COMMIT.md` populated from `templates/DIALECT.template.md`.
+- **§13.3 Generating a dialect**: run `scripts/scaffold-dialect.sh` from this skill's folder; it renders `templates/DIALECT.template.md` into `docs/references/COMMIT.md`
+- **§13.5 Org-level dialects**: universal skill → org `COMMIT.md` → project `COMMIT.md`, project beats org beats universal
+- **§13.6 Verifying dialect enforcement**: static grep for the inverse rule, non-ASCII subject scan, optional reminder hook
 
 ### 13.4 Loading order at runtime
 
@@ -653,59 +611,6 @@ When this skill triggers:
 1. Load `SKILL.md` (this file) — universal layer
 2. Detect `<project>/docs/references/COMMIT.md` — if present, load and apply on top
 3. If no dialect exists and the user is about to commit substantial work, offer to scaffold
-
-### 13.5 Org-level dialects (multi-repo organizations)
-
-Companies with N repos that share trailers / scopes / workflow conventions can layer **three** levels instead of two:
-
-```
-<skill-folder>/SKILL.md                           ← universal (this skill)
-$ORG_HOME/COMMIT.md                               ← org-level dialect (intranet / template repo)
-<project>/docs/references/COMMIT.md               ← project-level dialect
-```
-
-**How to set up**:
-
-1. Maintain an `acme-eng/commit-dialect` GitHub repo (or similar) with the org-wide `COMMIT.md`.
-2. New repos clone that file into `docs/references/COMMIT.md` as a starting template, then add project-specific extensions on top.
-3. Org changes (e.g., "we now require `Refs:` for all features") propagate via PRs that copy the updated `COMMIT.md` into each repo.
-
-**What goes in org-level dialect**:
-
-- Common trailers all repos use (e.g., Linear ticket prefix, security-review trailer, AI co-author policy)
-- Universal scope catalog (e.g., `apps/`, `packages/`, `infra/` shape if monorepo standard)
-- AI attribution policy (when `Co-authored-by:` is required org-wide)
-- Squash-merge policy if uniformly adopted
-
-**What stays project-level**:
-
-- Domain proper nouns specific to this product
-- Scope catalog from this repo's actual `git log`
-- Project-specific examples and anti-patterns
-
-**Override rules**: project-level beats org-level beats universal. Each layer adds, never silently removes — if a project disables an org rule, it documents the disable explicitly in §5 Type Usage Policy or the relevant section.
-
-### 13.6 Verifying dialect enforcement
-
-Even with the structure in §13.1 (whitelist + inverse rule paired), the rules only matter if (a) commits actually follow them and (b) the LLM doesn't silently drift between sessions. Three-layer verification:
-
-1. **Static check — does the dialect have the inverse rule at all?**
-   ```bash
-   # From repo root. Exits 0 if pattern found.
-   grep -Ei "(default.*english|english.*default|whitelist.*only|inverse rule)" docs/references/COMMIT.md
-   ```
-   Missing → add the §1 / §1.1 split per `templates/DIALECT.template.md`.
-
-2. **Runtime check — recent commits for drift symptoms.**
-   ```bash
-   # Show last 30 commit subjects; flag rows with non-ASCII (likely native-language drift).
-   git log --format='%h %s' -30 | LC_ALL=C grep -P '[^\x00-\x7f]' || echo "(all ASCII — no drift)"
-   ```
-   Hits are not all violations (whitelisted proper nouns are fine) — review each to confirm it's `친구톡`-style and not `책임 분리`-style prose. Patterns recurring without whitelist hits indicate drift.
-
-3. **Hook layer (project-local, optional)** — a `.claude/hooks/` UserPromptSubmit hook that injects a reminder when "commit"-class keywords appear in user prompts. Reminder-only (`exit 0`), no blocking. Pairs the SKILL invocation requirement with the dialect language rule so the LLM cannot bypass either by reading recent `git log` alone. See `references/` for an example template.
-
-The static check belongs in CI when team size > 1; the runtime check is a periodic audit (monthly or per release); the hook is per-developer.
 
 ---
 
@@ -720,11 +625,4 @@ The static check belongs in CI when team size > 1; the runtime check is a period
 
 ## Version
 
-| Version | Date | Notes |
-|---------|------|-------|
-| 0.1.0 | 2026-05-10 | Initial release. Universal extraction from a private project's `docs/references/COMMIT.md` v0.4 (200-commit empirical study). Project-specific facts (PDCA workflow integration, native-language proper nouns, scope catalog) moved out to project dialect (see §13). |
-| 0.1.1 | 2026-05-11 | Rename `commit-skill` → `principled-git-commit`. Frontmatter `name:`, install paths, scaffold script, DIALECT template, README all updated. Skill content (§0-§14) unchanged. |
-| 0.1.2 | 2026-05-11 | Genericize all examples — replace project-specific commit examples with patterns drawn from real-world open-source operating models (Stripe-style idempotency keys, bcrypt→argon2id migration, idempotent payments revert, kernel-style mm/oom_kill long-form, monorepo `packages/ui` scopes, feature-flag rollout). `examples/good-commits.md` reorganized into 12 categories (A: single-line / B: why-driven / C: features / D: refactors / E: perf with metrics / F: breaking / G: reverts / H: multi-author + AI co-author / I: test/chore/docs/build/ci / J: kernel-style long-form / K: monorepo + feature-flag / L: anti-patterns). `templates/DIALECT.example.md` swapped from a single project to a fictional "Acme Cloud" pnpm monorepo + Linear + LaunchDarkly + squash-merge example. `templates/DIALECT.template.md` placeholder examples diversified (PDCA / squash-merge / trunk-based-with-flags workflows; brand names + native-language regulatory terms + service names). `scaffold-dialect.sh` prompt updated. SKILL.md inline examples (§0.4 / §0.5 / §2 type table / §3.4 feature-scope / §4 length / §8 trailer examples / §10 revert) replaced with generic real-world patterns. References to one specific source repo softened to "private-project 200-commit study" while preserving the empirical attribution. |
-| 0.1.3 | 2026-05-11 | Coverage expansion: §1.3 Three commit surfaces (commit / PR title / squash body — different audiences, same principles), §3.5 Non-Conventional formats acknowledgment (kernel-style / bracket-prefix / Mozilla bug-numbered / no-prefix imperative / Jira-id all valid — §0 principles still apply), §8.4 AI co-authoring policy (when to add `Co-authored-by:` for Claude / Copilot / Cursor / Gemini, with substantial-vs-trivial decision matrix), §13.5 Org-level dialects (3-layer model: universal skill + org-level COMMIT.md + project-level COMMIT.md, with override rules). |
-| 0.1.4 | 2026-05-11 | Drop premature CI + CONTRIBUTING.md from v0.1.3 — single-contributor repo with no branch protection got ~10KB of pollution per install for symbolic "eat-our-own-dogfood" value with effectively zero ROI. `scripts/validate-commit-msg.sh` stays (usable as a local commit-msg hook regardless of repo CI presence). |
-| 0.1.5 | 2026-05-26 | Add §11 anti-pattern "Partial native-language drift" + §13.1 "Default language + explicit inverse rule" sub-bullet + §13.6 "Verifying dialect enforcement" (3-layer: static grep / runtime non-ASCII subject scan / project-local UserPromptSubmit hook). `templates/DIALECT.template.md` §1 restructured into §1 (Language Default & Domain Proper Nouns — explicit English-default rule + ko/ja/es drift examples) + §1.1 (Whitelist table). `lang/ko/SKILL.md` v0.1.5 note added for Korean dialect users (highest whitelist surface area among locales). Motivated by a Korean-project real case where 11 whitelisted proper nouns + missing inverse rule produced summaries like `docs(refs,adr): post-hotfix lifecycle 책임 분리 + adapter parity`. Language-agnostic — applies to ko/ja/zh/es/de/pt/etc. projects equally. No script change (scaffold-dialect.sh `{{DOMAIN_NOUNS}}` placeholder carries into new §1.1 location automatically). |
+Release history lives in [`CHANGELOG.md`](CHANGELOG.md).
