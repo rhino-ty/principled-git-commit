@@ -73,8 +73,10 @@ warn() { printf "${YELLOW}warn${RESET}:  %s\n" "$*" >&2; WARNINGS=$((WARNINGS+1)
 if [[ "${1:-}" == "--stdin" ]]; then
   MSG=$(cat)
 elif [[ -n "${1:-}" && -f "$1" ]]; then
-  # Strip git's '# ' comment lines (interactive editor leaves these)
-  MSG=$(grep -v '^\s*#' "$1" || true)
+  # Strip git's own comment lines ('# ...' or a bare '#') and everything below
+  # the `commit -v` scissors line. A plain '^#' filter would also delete
+  # '## ' markdown headers, so the §5 header check below could never fire.
+  MSG=$(awk '/^# -+ >8 -+$/ { exit } /^#( |$)/ { next } { print }' "$1")
 else
   echo "Usage: validate-commit-msg.sh <message-file>  |  --stdin" >&2
   exit 2
