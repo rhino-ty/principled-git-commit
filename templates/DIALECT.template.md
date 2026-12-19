@@ -2,7 +2,7 @@
 
 > Project-specific extensions to commit conventions. The **universal layer** lives in the installed skill folder: `~/.claude/skills/principled-git-commit/SKILL.md` for a global install (`npx skills add ... -g`), or `<project>/.claude/skills/principled-git-commit/SKILL.md` for a project install. Read that first. Script paths below (`scripts/...`) are relative to that skill folder.
 >
-> This dialect file extends the universal layer with **project-specific facts only** — domain proper nouns, custom scope catalog, custom trailers, workflow integrations. It never overrides universal principles or rules.
+> This dialect file extends the universal layer with **project-specific facts only** — domain proper nouns, custom scope catalog, custom trailers, workflow integrations. Precedence: this project dialect beats an org dialect, which beats the universal layer; and the repo's own established convention wins over the skill's defaults.
 
 ---
 
@@ -10,7 +10,7 @@
 
 **Default language: English** — summary AND body both. The whitelist in §1.1 is the **only** native-language allowed. Anything outside the whitelist must be translated.
 
-This explicit inverse rule blocks the *partial native-language drift* anti-pattern (universal SKILL.md §11): LLMs reading recent `git log` see whitelisted native terms and over-generalize to "native prose is OK", which compounds across commits. Whitelist-alone is not enough — the default must be stated.
+This explicit inverse rule blocks the *partial native-language drift* anti-pattern (universal SKILL.md §8): LLMs reading recent `git log` see whitelisted native terms and over-generalize to "native prose is OK", which compounds across commits. Whitelist-alone is not enough — the default must be stated.
 
 Concrete drift examples (replace with patterns relevant to your locale):
 - ❌ `책임 분리` (ko) → ✅ `responsibility separation`
@@ -30,12 +30,10 @@ Terms that should NOT be translated. Keep in original script in summary and body
 > Example entries (mix-and-match — pick whatever fits your project):
 > - **Brand names** — `BoardKit`, `Acme Pay`, `LDAP-Bridge`
 > - **Native-language regulatory terms** — `친구톡` (KakaoTalk friend channel), `정통망법` (Korean privacy statute), `LGPD` (Brazilian privacy law)
-> - **Native-language product names** — `Mercado Libre`, `Yahoo!知恵袋`
-> - **Internal service names that should stay verbatim** — `redis-shard-router`, `payment-gateway-v2`
 
 ---
 
-## 2. Scope Catalog (200-commit empirical)
+## 2. Scope Catalog (from git log)
 
 Top-frequency scopes from this repo's actual `git log`. Keep this section regenerated periodically via the skill's `scripts/analyze-history.sh` (run from the project root).
 
@@ -46,9 +44,6 @@ Top-frequency scopes from this repo's actual `git log`. Keep this section regene
 > |---|:--:|---|
 > | `apps/dashboard` | 24 | Next.js dashboard app |
 > | `packages/ui` | 31 | Shared component library |
-> | `packages/db` | 14 | Drizzle / Prisma schema + migrations |
-> | `infra` | 11 | Terraform + GitHub Actions |
-> | `docs` | 16 | repo-level docs |
 >
 > Run the skill's `scripts/analyze-history.sh 200` from the project root to derive your real catalog.
 
@@ -68,7 +63,7 @@ Top-frequency scopes from this repo's actual `git log`. Keep this section regene
 
 ## 3. Custom Trailers
 
-Project-specific trailer tokens used in this repo. Stock git tooling won't auto-parse these but they remain grep-friendly and human-meaningful.
+Project-specific trailer tokens used in this repo. Git reads any `Token: value` line in the trailer block (`git interpret-trailers --parse`, git 2.15+), so these stay machine-readable as well as grep-friendly.
 
 {{CUSTOM_TRAILERS}}
 
@@ -76,15 +71,8 @@ Project-specific trailer tokens used in this repo. Stock git tooling won't auto-
 > | Token | Purpose | Example value |
 > |---|---|---|
 > | `Refs:` | Linear / Jira / GitHub issue reference | `#42` or `ACM-1234` |
-> | `Closes:` | Auto-close issue on merge | `Closes: #42` |
 > | `Flag:` | Feature-flag involved | `Flag: billing-invoice-pdf-v2` |
-> | `Storybook:` | Storybook story added/changed | `Storybook: components-button--all-variants` |
-> | `Rollout:` | Phased rollout plan | `Rollout: 5% → 50% → 100%` |
-> | `Plan SC:` | PDCA Plan Success Criteria | `Plan SC: ABC-001~004` |
-> | `Design Ref:` | Design-document section pointer | `§2.1, §5.4` |
-> | `Match Rate:` | PDCA gap-analysis score | `98.0%` |
-> | `Fixes:` | Kernel-style "fix-of-prior-commit" pointer | `Fixes: abc123de ("subsystem: refactor X")` |
-> | `Reported-by:` | Kernel-style report attribution | `Reported-by: Name <email>` |
+> | `Fixes:` | Kernel-style "fix-of-prior-commit" pointer | `Fixes: abc123def456 ("subsystem: refactor X")` |
 
 ---
 
@@ -98,26 +86,10 @@ Auto-commit boundaries — phases at which the commit boundary is automatic, not
 >
 > | Phase boundary | Auto-commit | Example summary |
 > |---|:--:|---|
-> | Plan document complete | ✅ | `docs({{feature}}): plan v1.0 (N FRs / M decisions)` |
-> | Design document complete | ✅ | `docs({{feature}}): design Option C — Pragmatic` |
-> | Do — each module complete | ✅ | `feat({{feature}}): Mn — concrete deliverable` |
-> | Check (gap analysis) complete | ✅ | `docs({{feature}}): gap analysis NN%` |
-> | iter-N complete | ✅ | `fix({{feature}}): iter-N — Gap #N close` |
-> | Report complete | ✅ | `docs(pdca): {{feature}} completion report (Match NN%)` |
+> | Plan document complete | ✅ | `docs(<feature>): plan v1.0 (N FRs / M decisions)` |
+> | Do — each module complete | ✅ | `feat(<feature>): Mn — concrete deliverable` |
 >
-> Example B — **Squash-merge PR projects** (GitHub flow with strict commit policy):
->
-> | Boundary | Auto-commit | Notes |
-> |---|:--:|---|
-> | Inside feature branch | manual WIP commits | individual commits may not need to build |
-> | PR squash at merge | ✅ (via `gh pr merge --squash`) | the squashed message MUST follow universal §1; CI gates the merge |
->
-> Example C — **Trunk-based with feature flags** (no long-running branches):
->
-> | Boundary | Auto-commit | Notes |
-> |---|:--:|---|
-> | Each logical change to main | manual | every commit ships to production behind a flag |
-> | Flag flip (rollout milestone) | ✅ | `chore(flag): bump billing-invoice-pdf-v2 to 50%` |
+> Example B — **Squash-merge PR projects**: the squashed message MUST follow universal §1 (see §1.3); CI gates the merge. Commits inside the feature branch are manual WIP.
 >
 > User-triggered regardless of project style: `git push --force` / branch deletion / interactive rebase / history rewrite.
 
@@ -165,17 +137,14 @@ Annotated good commits from this repo's history:
 
 ## 7. Anti-Patterns Specific to This Project
 
-In addition to universal §11 anti-patterns:
+In addition to universal §8 anti-patterns:
 
 {{PROJECT_ANTI_PATTERNS}}
 
 > Example entries — replace with patterns your team has actually had to call out:
 > - **Translating brand or regulatory names** (e.g., `BoardKit → "board kit"`) — loses precision and breaks `git log --grep`
 > - **PR titles without `type(scope):`** — bot rejects at merge time but wastes a review cycle; title PRs from the start
-> - **Squashing without rewriting the PR body** — the auto-generated WIP-commit list is not a commit body (see universal `examples/good-commits.md` §L.7)
-> - **Skipping `Refs:` trailer** — your ticket system sees no commit reference even though work was clearly done
-> - **Bundling phase commits** (e.g., `plan + design + module-1 + module-2` in one commit) — defeats `git bisect` and your project's phase-auto-commit policy
-> - **Putting feature-flag names in summary instead of `Flag:` trailer** — flags pollute `git log --oneline`
+> - **Squashing without rewriting the PR body** — the auto-generated WIP-commit list is not a commit body (see universal `examples/good-commits.md`, "Squashed PR with thrown-away history")
 
 ---
 

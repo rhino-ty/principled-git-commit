@@ -113,12 +113,12 @@ This project uses PDCA cycles. Each phase boundary triggers an automatic commit 
 
 | Phase boundary | Auto-commit | Example summary |
 |---|:--:|---|
-| Plan document complete | ✅ | \`docs({{feature}}): plan vX.Y (N FRs / M decisions)\` |
-| Design document complete | ✅ | \`docs({{feature}}): design Option C — Pragmatic\` |
-| Do — each module complete | ✅ | \`feat({{feature}}): Mn — concrete deliverable\` |
-| Check (gap analysis) complete | ✅ | \`docs({{feature}}): gap analysis NN%\` |
-| iter-N complete | ✅ | \`fix({{feature}}): iter-N — Gap #N close\` |
-| Report complete | ✅ | \`docs(pdca): {{feature}} completion report (Match NN%)\` |
+| Plan document complete | ✅ | \`docs(<feature>): plan vX.Y (N FRs / M decisions)\` |
+| Design document complete | ✅ | \`docs(<feature>): design Option C — Pragmatic\` |
+| Do — each module complete | ✅ | \`feat(<feature>): Mn — concrete deliverable\` |
+| Check (gap analysis) complete | ✅ | \`docs(<feature>): gap analysis NN%\` |
+| iter-N complete | ✅ | \`fix(<feature>): iter-N — Gap #N close\` |
+| Report complete | ✅ | \`docs(pdca): <feature> completion report (Match NN%)\` |
 
 User-triggered (still): \`git push\` / force push / branch deletion / interactive rebase.
 EOF
@@ -224,13 +224,10 @@ function replace_all(s, token, value,    out, i) {
 
 mv "$TMP_OUT" "$OUTPUT_PATH"
 
-# Show the installed SKILL.md as a project-relative or ~ path, so the pointer
-# suggested below works for both project (.claude/skills) and -g installs.
-SKILL_MD_HINT="$SKILL_DIR/SKILL.md"
-case "$SKILL_MD_HINT" in
-  "$PWD"/*)  SKILL_MD_HINT="${SKILL_MD_HINT#"$PWD"/}" ;;
-  "$HOME"/*) SKILL_MD_HINT="~/${SKILL_MD_HINT#"$HOME"/}" ;;
-esac
+# The pointer names the skill by its repository, not by a local path: the
+# dialect is committed and read on teammates' machines, and a plugin install
+# lives in a versioned cache folder that changes on every update.
+SKILL_REF="principled-git-commit skill (https://github.com/rhino-ty/principled-git-commit)"
 
 echo
 echo "✓ Dialect file written to: $OUTPUT_PATH"
@@ -238,7 +235,7 @@ echo
 echo "Next steps:"
 echo "  1. Review the file and fill in any _(italicized placeholders)_"
 echo "  2. Add a pointer in your project's CLAUDE.md (or equivalent):"
-echo "     | Commit conventions (universal) | $SKILL_MD_HINT |"
+echo "     | Commit conventions (universal) | $SKILL_REF |"
 echo "     | Commit dialect (project)       | docs/references/COMMIT.md       |"
 echo "  3. Commit the dialect file:"
 echo "     git add $OUTPUT_PATH"

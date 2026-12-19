@@ -1,103 +1,73 @@
 ---
 name: principled-git-commit
 description: >
-  Conventional Commits 1.0.0 plus a best-practice workflow for git commit
-  messages that serve four readers: `git log` scanners, `git blame` tracers,
-  `git bisect` hunters, and AI agents. Five principles (atomic,
-  leaves-repo-green, why-over-what, imperative, searchable), a five-step
-  workflow (diff inspection, staging, type decision tree, secrets blocklist,
-  pre-commit checklist), breaking-change / revert / amend / trailer
-  protocols, and a scaffolder for a per-project `COMMIT.md` dialect.
-  ALWAYS use when the user writes, reviews, or improves a commit
-  message; asks whether to split a commit, which type fits, or whether a
-  change is breaking; is about to run `git commit`; mentions stage / amend /
-  revert / fixup / cherry-pick while authoring a commit; or wants a COMMIT.md
-  dialect scaffolded. Triggers: commit, git commit, commit message,
-  conventional commits, breaking change, 커밋, 커밋 메시지, コミット, 提交.
-  Not for branch / merge / rebase mechanics, changelog or release-note
-  generation, CI config, or non-git VCS.
+  Git commit message skill: write, split and review commits in Conventional
+  Commits style while following the repo's own convention first. Covers
+  breaking changes, revert, amend after a failed hook, fixup, squash-merge
+  titles, trailers and Co-authored-by, a secrets check before staging, a
+  commit-msg lint script that skips merge / revert / fixup messages, and a
+  per-project COMMIT.md dialect. ALWAYS use when the user writes, reviews or
+  improves a commit message; asks whether to split a commit, which type fits,
+  or whether a change is breaking; is about to run `git commit`; mentions
+  amend / revert / fixup / squash / cherry-pick while committing; wants commit
+  linting or a commit-msg hook; or wants a COMMIT.md dialect scaffolded.
+  Triggers: commit, git commit, commit message, conventional commits,
+  commitlint, breaking change, 커밋, 커밋 메시지, コミット, 提交. Not for
+  branch / merge / rebase mechanics, changelog or release-note generation, CI
+  config beyond commit linting, or non-git VCS.
 license: MIT
 metadata:
   author: rhino-ty
-  version: "0.1.7"
+  version: "0.2.0"
 ---
 
 # Commit Conventions
 
-> Universal commit conventions derived from Conventional Commits 1.0.0 + Tim Pope + `awesome-copilot/git-commit` + a 200-commit empirical study. Project-specific dialect (domain proper nouns, custom trailers, workflow integrations like PDCA) lives in the project's `docs/references/COMMIT.md` — see §13 Project Dialect.
+> Defaults for git commit messages in repos that have no convention of their own. Where a repo already has one, the repo wins (§1.4). Project extensions (proper nouns, custom trailers, workflow hooks) live in the project's `docs/references/COMMIT.md` (§9).
 >
-> **TL;DR**: `type(scope): summary` (≤100 chars, lowercase, imperative) + 1-2 line context + `- ` bullets. No `##` headers. English body by default. Atomic + leaves-repo-green + why-over-what.
+> **TL;DR**: read the repo's recent log first. Default form `type(scope): summary` (≤100 chars, lowercase, imperative), a short why, optional `- ` bullets, no `##` headers, one intent per commit.
 
 ---
 
 ## 0. Principles
 
-A commit must satisfy four readers — humans **and** AI:
+A commit is read later by four readers: the `git log --oneline` scanner (has one line to go on), the `git blame` tracer (asks "why is this line here?"), the `git bisect` hunter (needs every commit to build), and an AI agent rebuilding context from history (needs the same things as the other three: one intent, concrete names, consistent structure).
 
-1. **`git log --oneline` scanner** — wants context from a single line (most common reader)
-2. **`git blame <file>` tracer** — wants to know "why is this line here?" while debugging
-3. **`git bisect` hunter** — wants to isolate the exact commit that broke production
-4. **AI agent** — rebuilds context after `/clear`, reviews PRs, generates changelogs, answers natural-language history queries. Depends on `grep` + embedding search + consistent structure. Atomic units, domain keywords, English body, and explicit trailers are decisive.
+### 0.1 Atomic: one commit, one intent
 
-The five principles below are the minimum that satisfies all four readers simultaneously. Return here when in doubt.
+Never mix a fix, a refactor and a docs change in one commit. Bisect, revert and cherry-pick all assume one intent per commit. When one file carries two intents, split it with `git add -p`.
 
-### 0.1 Atomic — one commit, one intent
+> Test: "If I reverted this commit, would I drag an unrelated change along?" If yes, split.
 
-Bundle exactly one logical change. Never mix "fix + style + docs" in one commit.
+### 0.2 Leaves the repo green
 
-→ **Bisect, revert, and cherry-pick all assume atomic units.** Mixed commits also confuse AI summarization — the LLM grabs one intent and hallucinates the rest as a single coherent change.
+Each commit on its own passes the repo's checks (typecheck, lint, tests, build). A broken commit in the middle of history makes `git bisect` blame the wrong commit.
 
-> Test: "If I had to revert this commit, would I drag along unrelated changes?" If yes, split.
+### 0.3 Why over what
 
-### 0.2 Leaves repo green — every commit builds clean
-
-Each commit, taken on its own, must pass `tsc --noEmit` + `lint` + `build` (or your project's equivalent green-build set). No "WIP, next commit will fix this."
-
-→ **Bisect signal integrity.** A broken-state commit in the middle of history poisons `git bisect` results — the bisect ends up blaming the wrong commit. AI-driven regression analysis suffers the same way.
-
-### 0.3 Why over what — body explains motivation, not changes
-
-The diff already shows **what** changed. The body's job is **why** — the motivation, the trade-off, the alternative you rejected, the constraint that forced this approach.
-
-→ **Answers the 6-month-later blame question directly.** AI can extract intent from the body without re-deriving it from the diff (diff inference is expensive and prone to misinterpretation).
+The diff shows what changed. The body says why: the motivation, the constraint, the alternative you rejected. Do not restate the diff. Do not invent a reason either: if neither the user nor the diff says why, write no reason or ask.
 
 ```
-❌ Body: "modify foo.ts to add bar method"        (diff already shows this)
-✅ Body: "extract bar() out of inline closure —    (the WHY)
-        prevents re-allocation on every render
-        causing useMemo deps invalidation"
+❌ Body: "modify foo.ts to add bar method"        (the diff already shows this)
+✅ Body: "extract bar() out of the inline closure
+        so useMemo deps stop changing on every render"
 ```
 
-### 0.4 Imperative mood — "If applied, this commit will..."
+### 0.4 Imperative mood
 
-Summary is in imperative mood. Matches git's own internal messages (`Merge`, `Revert`, `Initial commit`).
+The summary completes "If applied, this commit will ..." (Chris Beams): `add`, not `added`, `adding` or `adds`.
 
-→ **Consistent verb pattern.** Auto-changelog tooling and AI classification (type inference, change summarization) both depend on stable verb forms.
+### 0.5 Searchable
 
-```
-✅ add idempotency-key support to /v1/payments     (If applied, this commit will add ...)
-✅ fix double-render in <Modal> on focus return
-✅ migrate auth hashing from bcrypt to argon2id
-❌ added idempotency-key support                   (past tense)
-❌ adding idempotency-key support                  (gerund)
-❌ idempotency-key support added                   (passive)
-```
-
-### 0.5 Searchable — keyword-rich summary and body
-
-Name domain nouns, function names, file paths, SoT names, and component names explicitly. Vague verbs (`improve`, `update`, `enhance`, `cleanup`) must be paired with a concrete noun.
-
-→ **Targets `git log --grep` and AI embedding search.** Six months later, a query like "where did we add idempotency keys to the payments endpoint?" should hit exactly one commit. Vague keywords cause AI hallucination; concrete keywords get pinpoint accuracy.
+Name the concrete thing: function, component, endpoint, file, domain term. A vague verb (`improve`, `update`, `cleanup`) needs a noun next to it, so a later `git log --grep` finds the commit.
 
 ```
 ❌ feat(api): improve checkout
 ✅ feat(api/payments): add Idempotency-Key header support with 24h replay window
 
 ❌ refactor: cleanup auth helpers
-✅ refactor(auth): replace bcrypt with argon2id (memory-hard against GPU attackers)
+✅ refactor(auth): merge three session-cookie setters into setSessionCookie()
 ```
-
-Keyword checklist: scope path / function or component name / pattern name / SoT name / domain enum.
 
 ---
 
@@ -106,232 +76,100 @@ Keyword checklist: scope path / function or component name / pattern name / SoT 
 ```
 type(scope): summary
 
-[optional 1-2 line context — why]
+[why, one to three lines]
 
-- bullet: concept- or file-level change
-- bullet: ...
+[- optional bullets: concept-level changes]
 
-[optional Verification: block]
-[optional trailers — Refs / BREAKING CHANGE / project-dialect trailers]
+[trailers]
 ```
 
 ### 1.1 Summary line
 
-| Property | Rule | Note |
+| Property | Default | Note |
 |---|---|---|
-| Length | **≤100 chars recommended** | Strict 50/72 not enforced — clarity beats brevity rule |
-| Form | `type(scope): summary` | Scope is optional but almost always specified |
-| Subject case | **lowercase** (`feat(...): add ...`) | Proper nouns retain their case |
-| Language | **English by default**. Project-specific proper nouns (e.g., Korean product names) keep their original script — see project dialect | |
-| Trailing punctuation | none | |
-| Mood | imperative — see §0.4 | |
+| Length | ≤100 chars | commitlint config-conventional `header-max-length`. Pope's and Beams' 50 chars is stricter: follow the repo |
+| Form | `type(scope): summary` | Scope is optional. Use the scopes the repo already uses (§1.4) |
+| Case | lowercase after the colon | commitlint `subject-case`. Proper nouns keep their case |
+| Language | the repo's language | English when the repo has no history or its dialect says so (§8) |
+| End | no trailing period | |
+| Mood | imperative (§0.4) | |
 
 ### 1.2 Body
 
-- **`- ` bullets**, not `##` headers (§5).
-- Section labels in plain text: `Verification:` / `Server:` / `Plan + Design:` (not `## Verification`).
-- `path: change` pattern (`server/src/foo.service.ts: rewrite`).
-- Length follows the why, not a target (§4).
-- English-default; switch to native language only when nuance is irretrievable in English.
+- One blank line after the summary. Git treats the first paragraph as the subject.
+- Length follows the why. A self-explanatory change (`fix(button): keep focus ring on disabled state`) needs no body. Do not pad toward a line count. Past about 80 lines the commit almost certainly bundles two intents (§0.1).
+- Bullets are optional, for several concept-level changes. Do not list every file (`git show --stat` does that) and do not repeat the summary as a bullet.
+- No `##` headers: `git log` prints them as literal `##`. Use plain labels such as `Verification:`. Backticks around names are fine. Keep code snippets short.
 
 ### 1.3 Three commit surfaces (commit / PR title / squash message)
 
-A commit message can be authored at three different surfaces depending on workflow. They all follow the same §0 principles but differ in audience and constraints:
-
 | Surface | Audience | Constraint |
 |---|---|---|
-| **Individual commit** (`git commit`) | future-you / blame / bisect | Universal §1 format. Atomic. Leaves repo green. |
-| **PR title** (squash-merge teams) | reviewer / changelog / `git log` after squash | Same format as an individual commit: under GitHub's default it becomes the squash summary whenever the PR has 2+ commits (a 1-commit PR uses that commit's title). Write it to §1.1 at PR creation, not at merge. |
+| **Individual commit** (`git commit`) | future-you / blame / bisect | §1 format. Atomic. Leaves repo green. |
+| **PR title** (squash-merge teams) | reviewer / changelog / `git log` after squash | Same format as an individual commit: under GitHub's default it becomes the squash summary whenever the PR has 2+ commits (a 1-commit PR uses that commit's title and body). Write it to §1.1 at PR creation, not at merge. |
 | **Squash body** (squash-merge teams) | future-you reading squashed `main` history | GitHub's default body is the list of the PR's commit messages, not the PR description. The description becomes the body only when the repo's squash default is "Pull request title and description". Check before deciding which text must satisfy §1.2: `gh api repos/{owner}/{repo} --jq '.squash_merge_commit_title, .squash_merge_commit_message'` (`PR_BODY` = description, `COMMIT_MESSAGES` = commit list; needs write access to the repo). |
 
-**Trunk-based teams** (no long-running branches): only the **individual commit** surface matters. The other two are absent.
+Trunk-based teams (no long-running branches) have only the individual commit surface.
 
-**PDCA / Linear / Jira teams** with feature branches that pre-merge or fast-forward: the individual commit surface is canonical; PR title is informational.
+### 1.4 The repo's convention comes first
 
----
+Before drafting, read the house rules: `docs/references/COMMIT.md` (the dialect, §9), a commitlint config (`commitlint.config.*`, `.commitlintrc*`), and `git log -20 --format=%s`. Copy what the log shows:
 
-## 2. Types
+- **Format.** Conventional Commits, kernel `mm/oom_kill: avoid ...`, `[Component] fix ...`, Mozilla `Bug 1234567 - ...`, Jira `ABC-1234: ...`, a Korean bracket style such as `[기능] 주문 내역 페이지네이션`, or plain `Avoid double free ...` are all legitimate. The §0 principles apply to every one of them.
+- **Scope vocabulary and granularity.** If the log uses `api`, write `api`, not a new `api/client`. If docs commits have no scope, leave it off.
+- **Language, case, and whether bodies use bullets.**
 
-| Type | Purpose | Example |
-|---|---|---|
-| `feat` | New feature, new endpoint, new domain | `feat(shared): add phone domain` |
-| `fix` | Bug fix, regression repair | `fix(auth): clear refresh token cookie on logout` |
-| `refactor` | Behavior unchanged, structure changed (extract / rename / SoT migration) | `refactor(routes): extract route definitions into a single registry` |
-| `docs` | Documentation only — markdown, code comments, ref docs | `docs(api): document rate-limit headers for /v1/users` |
-| `style` | Visual/formatting only — Tailwind class, badge tone, prettier sweep — no logic change | `style(navbar): align logo wordmark with new brand kit` |
-| `chore` | Build, tooling, scaffold, dependency bumps | `chore(deps): bump react 18.3.1 → 19.0.0` |
-| `test` | Test additions or regression baselines | `test(checkout): add e2e flow for guest user with split payment` |
-| `perf` | Performance-only change (measurable benchmark) | `perf(query): cache user permission lookup (300ms p95 → 12ms)` |
-| `ci` | CI / GitHub Actions / pipeline config | `ci(release): cache pnpm store across release matrix` |
-| `build` | Build system / bundler / compiler config | `build(rollup): output ESM + CJS from a single externals declaration` |
-| `revert` | The output of `git revert` — see §10 | |
-
-> Project may not use every type. If `perf`/`ci`/`build` are unused, document the omission in the project dialect.
+The defaults in this file apply only where the repo shows none. One commit in a foreign style splits `git log --grep` results and breaks whatever commit tooling the repo runs.
 
 ---
 
-## 3. Scopes
+## 2. Types and scopes
 
-### 3.1 Single scope
+Types follow commitlint config-conventional (Conventional Commits itself defines only `feat` and `fix`):
 
-```
-feat(client): add ...
-fix(server): handle ...
-docs(refs): add ...
-```
+- `feat` new behaviour · `fix` wrong behaviour made right · `refactor` structure changes, behaviour does not · `perf` faster, with the measured numbers in the body
+- `docs` documentation only · `test` tests only · `style` formatting that does not change meaning (whitespace, semicolons, a formatter sweep). A visible CSS or class change is `feat` or `fix`, not `style`
+- `build` build system or external dependencies · `ci` CI config · `chore` other maintenance · `revert` (§7)
 
-### 3.2 Sub-scope — slash-separated
+A diff that fits two types is usually two commits (§0.1). If it truly cannot be split, use the type of the user-visible effect: a bug fix that needed a refactor is `fix`. Calling it `refactor` hides the fix from release tooling, which maps `fix` to a patch release.
 
-When a domain has internal modules, use `/` to drill down:
-
-```
-refactor(packages/ui/Table): split row-renderer out of Table component
-refactor(apps/dashboard/billing): extract invoice form into a hook
-refactor(server/auth): unify session cookie attribute setters
-fix(api/search): handle empty filter array in query builder
-```
-
-### 3.3 Multi-scope — comma-separated
-
-When one commit spans multiple domains (≤3 recommended):
-
-```
-docs(claude,ui): document RHF / error / sticky bar / 3-zone patterns
-docs(claude,refs): document server phone SoT after unification cycle
-```
-
-### 3.4 Feature-scope
-
-Long-running features with their own document chain (PDCA-style cycles, multi-week migrations) can use the feature name directly as scope:
-
-```
-feat(auth-rewrite-2026-q2): M1 — replace bcrypt with argon2id verifier
-feat(acme-pay-launch): wire Stripe Issuing webhook handler
-```
-
-The **scope catalog** is project-specific — projects should record their actual high-frequency scopes in the dialect (see §13.1).
-
-### 3.5 Non-Conventional formats are also valid
-
-Kernel-style `mm/oom_kill: avoid ...`, bracket `[Component] fix ...`, Mozilla `Bug 1234567 - ...`, Jira `ABC-1234: ...` and plain imperative `Avoid double free ...` are all legitimate house styles, and the §0 principles apply to them unchanged. This skill defaults to Conventional Commits only where a repo has no convention (§7.1); a repo on another format should state it, with the grammar its CI enforces, in dialect §1.
+Scopes, where the repo already uses them: one word (`api`), a sub-scope with `/` (`api/search`), several with `,` (`docs(claude,ui)`, three at most).
 
 ---
 
-## 4. Body Length
+## 3. Breaking changes
 
-Length follows what the reader cannot get from the diff. A self-explanatory change (`fix(button): preserve focus ring on disabled state`) needs no body; a focused fix needs a line of why and a few bullets; a multi-module refactor needs more. Do not pad toward a line count. Past about 80 lines the commit almost certainly bundles two intents (§0.1).
+Mark with `!` after type/scope, a `BREAKING CHANGE:` footer, or both (Conventional Commits 1.0.0; `BREAKING-CHANGE:` means the same).
+
+```
+refactor(shared)!: move stripPhone to @acme/shared/phone
+
+BREAKING CHANGE: @/lib/utils/phone no longer exports the phone helpers.
+Import them from @acme/shared/phone.
+```
+
+Flag it when callers must change code, or when behaviour they rely on changes:
+
+- request or response shape, an exported API removed or renamed, a DB column dropped or made NOT NULL, an env var renamed, a public URL moved
+- **a changed default that callers inherit** (timeout 30s → 10s, retries on → off), even when an option can restore the old value
+
+Not breaking: an internal change callers cannot observe, a new optional field, a new option whose default keeps the old behaviour.
 
 ---
 
-## 5. Markdown in Body
+## 4. Workflow
 
-`git log` displays the body as raw text. GitHub UI renders markdown but raw output is the primary consumer.
+### 4.1 Read the diff, then the house rules
 
-| Element | Use | Reason |
-|---|:--:|---|
-| `- ` bullets | ✅ standard | natural visual grouping in raw |
-| `**bold**` | ✅ sparingly | works in both raw and rendered |
-| `` `path/foo.ts` `` (backticks) | ✅ liberally | quote file/symbol names |
-| `Section:` plain label | ✅ | pairs with indented bullets |
-| `## Header` | ❌ avoid | renders as literal `## Foo` in `git log` |
-| `### Sub-header` | ❌ | same |
-| Long fenced code blocks | ❌ | short snippets only; longer goes in linked file |
-| Tables (`|`) | △ occasional | small comparisons only; large tables belong in PR description |
+`git status --porcelain`, `git diff`, `git diff --staged`, then §1.4.
 
----
+### 4.2 Stage by path
 
-## 6. Breaking Changes
+`git add <paths>`, or `git add -p` when one file holds two intents. Not `git add -A` or `git add .`: they sweep in unrelated changes and freshly created secret files.
 
-API / SoT / response shape / DB column / env var changes that break callers. Use either or both notations.
+### 4.3 Secrets check
 
-### 6.1 `!` notation
-
-```
-feat(api)!: rename /v1/users to /v1/people
-refactor(shared)!: move stripPhone to @namespace/shared/phone (server inline removed)
-```
-
-The `!` after type/scope is itself a breaking-change signal. Searchable via `git log --grep='!:'`.
-
-### 6.2 `BREAKING CHANGE:` footer
-
-```
-refactor(shared): migrate phone SoT to @namespace/shared/phone
-
-- 24 server inline calls swapped for stripPhone() import
-- DTO @Matches replaced with @IsKoreanPhone() decorator
-
-BREAKING CHANGE: server-side direct imports from @/lib/utils/phone
-no longer exist — only @namespace/shared/phone exports the helpers.
-Update all import paths.
-```
-
-### 6.3 When to flag
-
-- ✅ DTO request/response shape change
-- ✅ shared workspace export removal/rename
-- ✅ DB schema column drop / NOT NULL added
-- ✅ env var rename
-- ✅ public API URL change
-- ❌ internal implementation change (callers unaffected)
-- ❌ optional field addition
-- ❌ default value addition with backwards compatibility
-
----
-
-## 7. Commit Workflow
-
-The five-step flow that produces a green-build atomic commit.
-
-### 7.1 Inspect the diff and the house rules first
-
-Stage and type decisions both flow from the diff. Don't guess — read it.
-
-Before drafting, read the repo's own rules: `docs/references/COMMIT.md` (the dialect, §13), a commitlint config (`commitlint.config.*`, `.commitlintrc*`), and `git log -15 --format=%s`. Where the repo's established convention differs from this skill's defaults (format, subject case, language, length), follow the repo. The defaults here are for repos without a convention; one commit in a foreign style splits `git log --grep` results and breaks whatever commit tooling the repo already runs.
-
-| Situation | Command |
-|---|---|
-| Unstaged changes | `git diff` |
-| Already staged | `git diff --staged` |
-| Changed-file list | `git status --porcelain` |
-| File history | `git log -p <path>` |
-| Volume at a glance | `git diff --stat` |
-
-### 7.2 Staging strategy
-
-| Pattern | Command | When |
-|---|---|---|
-| Explicit path | `git add server/src/foo.ts client/...` | **default** — guarantees atomic |
-| Glob | `git add 'server/**/*.spec.ts'` | grouping homogeneous files |
-| Interactive hunk | `git add -p` | one file carries two intents — split here |
-| Single directory | `git add docs/03-analysis/` | bundled deliverable |
-
-❌ `git add -A` / `git add .` — risks unrelated changes and secrets, violates §0.1.
-
-> Tip: `git add -p` is the standard tool when one file accidentally accumulates two unrelated changes. Stage the hunks for intent A, commit, then stage hunks for intent B and commit again.
-
-### 7.3 Type decision tree
-
-After §7.1 diff inspection:
-
-| Diff pattern | Type |
-|---|---|
-| New function / component / file with new behavior | `feat` |
-| New endpoint / DB column / event / hook | `feat` |
-| Same behavior, structure changed (extract / rename / SoT consolidation) | `refactor` |
-| Wrong behavior → correct behavior (user-visible regression fix) | `fix` |
-| Test files only (`*.spec.*` / `*.test.*` / `tests/`) | `test` |
-| `*.md` / `docs/` / code comments only | `docs` |
-| Tailwind class / CSS / badge tone (no logic) | `style` |
-| `package.json` / lockfile / `tsconfig.json` / scaffold | `chore` |
-| `git revert` output | `revert` |
-| API request/response shape / SoT export removal/rename | `<type>!` + §6 footer |
-
-When ambiguous, follow the **largest impact** (e.g., `refactor` plus an incidental `fix` is `refactor`).
-
-### 7.4 Secrets blocklist
-
-`.gitignore` is not enough — a freshly-created secret file may slip in. Verify before commit:
+`.gitignore` does not cover a secret file created a minute ago. Before committing:
 
 | Pattern | Risk |
 |---|---|
@@ -342,201 +180,157 @@ When ambiguous, follow the **largest impact** (e.g., `refactor` plus an incident
 | `*.dump` / `*.sql.bak` / `db_backup_*` | production data |
 | `.npmrc` (with auth token) | registry token |
 
-Project-specific secret files (vendor SDK `.properties`, signing configs) belong in the dialect.
-
-**Verification command** (each hit needs a look before commit; a token-free `.npmrc` is fine):
-
 ```bash
 git diff --staged --name-only \
   | grep -iE '\.env(\.[^/]*)?$|\.(pem|key|p12|pfx|dump)$|\.sql\.bak$|(^|/)(credentials|service-account)[^/]*\.json$|(^|/)id_(rsa|dsa|ecdsa|ed25519)|(^|/)\.npmrc$|(^|/)db_backup_' \
   | grep -viE '\.env\.(example|sample|template)$|\.pub$'
 ```
 
-### 7.5 Pre-commit mental checklist
+Each hit needs a look before committing (a token-free `.npmrc` is fine). Project-specific secret files belong in the dialect.
 
-Lint the drafted message with the bundled script first. It checks the mechanical rules (format, subject case and length, past tense, `##` headers, body length, pasted secret values), so the sweep below can focus on judgment. Skip it when the repo's convention is not Conventional Commits.
+### 4.4 Lint the message, then check what a script cannot
+
+In a Conventional Commits repo, run the bundled linter on the exact text you will commit, and report only the checks you actually ran on that text:
 
 ```bash
 bash <this skill's folder>/scripts/validate-commit-msg.sh msg.txt   # or: ... --stdin < msg.txt
-# exit 1 = errors to fix; warnings print to stderr but exit 0
+# exit 1 = errors to fix; warnings print to stderr and exit 0
 ```
 
-Then do a final sanity sweep:
+It checks format, length, case, mood, `##` headers, body length and pasted secret values. It cannot judge the rest, so check by reading: one intent (§0.1), repo checks pass (§0.2), the body says why without restating the diff or inventing a reason (§0.3), breaking changes flagged (§3).
 
+**As a team hook.** Copy the script into the repo so every clone has it, whether or not the skill is installed, and point git at it:
+
+```bash
+mkdir -p .githooks
+cp <this skill's folder>/scripts/validate-commit-msg.sh .githooks/commit-msg
+chmod +x .githooks/commit-msg
+git config core.hooksPath .githooks     # each clone runs this once
 ```
-[ ] Atomic — one commit = one intent (no split required)              §0.1
-[ ] Leaves repo green:                                                §0.2
-    - tsc --noEmit (or your typechecker)
-    - lint (zero errors on changed files)
-    - build (when in doubt)
-[ ] Why-over-what — body doesn't restate the diff                     §0.3
-[ ] Imperative mood — summary in command form                         §0.4
-[ ] Searchable — concrete nouns / paths / function names              §0.5
-[ ] No secrets (§7.4 grep returns 0)
-[ ] No console.log / debugger statements
-[ ] Explicit path stage (not `git add -A`)                            §7.2
-[ ] BREAKING CHANGE annotated if compatibility broken                 §6
-[ ] Hook failure → fix and create NEW commit (do not amend)           §9
-```
+
+The script skips the messages git and release tools write themselves (`Merge ...`, `Revert "..."`, `Reapply "..."`, `fixup!` / `squash!` / `amend!`, a bare version such as `1.2.3`), as commitlint does by default, so `git pull` merges, autosquash and `npm version` keep working.
+
+A local hook is bypassed by `--no-verify`, so a rule that must hold also runs in CI. Use **one rule engine** for both, or a commit passes locally and fails in CI:
+
+- **Node repo:** commitlint with `@commitlint/config-conventional`, locally (husky or `core.hooksPath`) and in CI (`npx commitlint --from <base> --to HEAD`). It is stricter than this script: an over-100-char header, an unknown type and a capitalised subject are errors there, warnings here.
+- **Any other repo:** the copied script, locally and in CI over each new commit:
+
+  ```bash
+  for c in $(git rev-list <base>..HEAD); do
+    git log -1 --format=%B "$c" | bash .githooks/commit-msg --stdin || exit 1
+  done
+  ```
 
 ---
 
-## 8. Trailers (Footers)
+## 5. Trailers
 
-Last block of the body, separated by one blank line. Format `Token: value`. Parseable via `git interpret-trailers --parse`.
-
-### 8.1 Standard trailers
+The last paragraph, after one blank line: `Token: value` lines with no blank lines between them. Git reads any such token, standard or project-defined: `git interpret-trailers --parse` (git 2.15+) and `git log --format='%(trailers)'`.
 
 | Token | Use | Example |
 |---|---|---|
-| `Co-authored-by:` | Pair / AI co-authoring (§8.4) | `Co-authored-by: Claude <noreply@anthropic.com>` |
-| `Refs:` | Issue reference (no auto-close) | `Refs: #42` |
-| `Closes:` / `Fixes:` | GitHub auto-close | `Closes: #42` |
-| `Reviewed-by:` | Reviewer attribution | `Reviewed-by: Daniel <…>` |
-| `Signed-off-by:` | DCO (Developer Certificate of Origin) | `Signed-off-by: Foo Bar <…>` |
-| `BREAKING CHANGE:` | §6.2 | |
+| `Co-authored-by:` | pair or AI co-authoring (§5.1) | `Co-authored-by: Name <email>` |
+| `Refs:` | reference without closing | `Refs: #42` |
+| `Closes:` / `Fixes:` | GitHub closes the issue, but only once the commit reaches the default branch. The colon is optional | `Closes: #42` |
+| `Reviewed-by:` | reviewer | `Reviewed-by: Name <email>` |
+| `Signed-off-by:` | only where the project requires the DCO | `Signed-off-by: Name <email>` |
+| `BREAKING CHANGE:` | §3 | |
 
-### 8.2 Project dialect trailers
+In kernel-style repos `Fixes:` names the commit being fixed instead: `Fixes: 54a4f0239f2e ("subject of that commit")`, at least 12 hex characters. The dialect says which meaning a repo uses. Project trailers (`Flag:`, `Rollout:`, `Plan SC:`) are defined in the dialect and used consistently.
 
-Projects often define their own trailers — examples seen in real codebases:
-
-- `Flag: billing-invoice-pdf-v2` — LaunchDarkly / GrowthBook feature flag named
-- `Storybook: components-button--all-variants` — Storybook story link
-- `Rollout: 5% → 50% → 100%` — phased rollout plan
-- `Plan SC: ABC-001~004` — PDCA-style success-criteria reference
-- `Design Ref: §2.1` — design-document section pointer
-- `Match Rate: 98%` — gap-analysis match score
-- `Reported-by: <name>` — kernel-style report attribution
-- `Fixes: <hash>` — kernel-style fix-of-prior-commit pointer
-
-These are not parsed by stock git tooling but are grep-friendly. Define yours in the project's `docs/references/COMMIT.md` and use them consistently.
-
-### 8.3 Conventions
-
-- One blank line between body and trailer block
-- No blank lines inside the trailer block — tokens run consecutively
-- `Signed-off-by:` only when the project enforces DCO
-
-### 8.4 AI co-authoring
+### 5.1 AI co-authoring
 
 AI attribution is the user's and the tool's decision, not the message author's. When you are the AI writing the commit, use exactly the attribution your harness or the user configures (Claude Code appends its own trailer per its settings, and a user may turn it off); do not add or strip `Co-authored-by:` on your own. An org policy that requires or forbids AI attribution belongs in the dialect.
 
 ---
 
-## 9. Amend / Fixup Rules
+## 6. Amend and fixup
 
-`--amend` is dangerous. Stay strict:
-
-| Situation | Allowed? | Alternative |
+| Situation | `--amend`? | Instead |
 |---|:--:|---|
-| Most recent commit, **before push** | ✅ | typo / forgotten file |
-| Most recent commit, **after push** | ❌ | new commit (`fix(scope): ...` or `revert: ...`) |
-| Older than HEAD | ❌ | new commit fix-up — never rewrite published history |
-| Pre-commit hook failed | ❌ amend | hook failure means the commit didn't form — fix and create a fresh commit |
+| Most recent commit, not pushed | ✅ | typo, forgotten file |
+| Pushed, or older than HEAD | ❌ | a new commit; never rewrite published history |
+| **A hook failed** | ❌ | see below |
 
-### 9.1 `fixup!` / `squash!` autosquash flow (optional)
+**A failed hook means no commit was made.** `git commit --amend` would then rewrite the previous, unrelated commit. Fix the problem, stage again and run a plain `git commit`. Do not reuse `.git/COMMIT_EDITMSG` blindly: after a commit-msg failure it holds the rejected message, but a pre-commit failure happens before git writes the new message, so the file still holds an older one.
 
-Pre-merge interactive rebase:
+### 6.1 `fixup!` / `squash!` before merging (optional)
 
 ```bash
-git commit --fixup=<hash>           # message: "fixup! original summary"
+git commit --fixup=<hash>           # message: "fixup! <original summary>"
 git rebase -i --autosquash <base>
 ```
 
-Use only on **unpublished** commits. Once pushed, treat history as immutable.
+Only on commits that are not yet pushed.
 
 ---
 
-## 10. Reverts
+## 7. Reverts
 
-Use `git revert <hash>` and keep the auto-generated message — but always add the **reason**.
+A pushed commit is undone with `git revert <hash>`, never by rewriting history.
 
-### 10.1 Format
+Keep what git writes: the subject `Revert "<original summary>"` and the line `This reverts commit <full hash>.` Linters skip that subject (commitlint by default, and the bundled script), and tools that pair a revert with its original read that line. Then add the reason; the git-revert documentation recommends explaining why.
 
 ```
-revert: feat(api): add idempotency keys to /v1/payments
+Revert "feat(search): add fuzzy matching to product search"
 
-This reverts commit 8a3b9c2d... .
+This reverts commit a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0.
 
-Reason: idempotency-key TTL of 24h, combined with a Redis cluster
-failover at 03:42 UTC, caused all replays in the 5-minute window
-after failover to bypass deduplication and produce duplicate charges
-(post-mortem #INC-2031). The fix is to persist replay records to
-durable storage rather than Redis-only, which requires a schema
-migration. Reverting until the durable-storage variant lands.
-
-Refs: 8a3b9c2
-Refs: #INC-2031
+Search p95 rose from 80ms to 900ms after this landed: the fuzzy
+matcher scans every product row. Reverting until it uses the index.
 ```
 
-### 10.2 Rules
-
-- Summary: `revert: <original summary>` (type=`revert`)
-- First body line: `This reverts commit <full-hash>.`
-- Then **mandatory reason** — what failed, why we backed out
-- Original hash as `Refs:` trailer for cross-link
+If the repo's log uses `revert: <original summary>` instead (the Conventional Commits FAQ suggestion), follow the repo and put the reverted hash in a `Refs:` trailer.
 
 ---
 
-## 11. Anti-patterns
+## 8. Language drift
 
-Patterns §0-§9 do not already rule out:
+A repo whose history is in English stays in English. The risk is partial drift: the dialect whitelists a few native-language proper nouns (`친구톡`, `정통망법`), an agent reading recent `git log` sees native script and over-generalises to "native prose is fine", and phrases such as `책임 분리` creep into summaries and bodies, compounding with every cycle. It hits any locale whose dialect lists native terms (ko, ja, zh, es, de, ...).
 
-| Anti-pattern | Why bad | Replacement |
-|---|---|---|
-| Listing every file in body | noise — `git show --stat` covers it | concept-level grouping |
-| Native-language summary in monolingual prose | grep-unfriendly, AI cross-lingual cost | English + project-defined proper nouns only |
-| **Partial native-language drift** — body/summary creeps into native prose beyond the dialect whitelist (e.g., `docs: lifecycle 책임 분리 + adapter parity` where only `친구톡`-style nouns are whitelisted) | LLM reading recent `git log` sees whitelisted native terms → over-generalizes to "native prose is OK" → drift compounds across cycles. Affects any locale where the dialect lists native proper nouns (ko / ja / zh / es / de / pt / ...) | Dialect MUST pair the whitelist with an explicit inverse rule ("default = English; native only for §1 whitelist"). Concrete drift examples per language help (책임 분리 → responsibility separation, 責任分離 → responsibility separation, separación de responsabilidades → responsibility separation). See §13.1 dialect guide + §13.6 verification in `references/DIALECT-GUIDE.md` |
-| `--no-verify` / amending published commits | hook bypass / blame breakage | §9 — new commit fix-up |
+The fix: whenever a dialect whitelists native terms, state the inverse rule in the same section, "everything outside this list is English", and give one or two concrete drift examples (`책임 분리` → `responsibility separation`). Verification steps are in `references/DIALECT-GUIDE.md` §9.6.
 
----
+The opposite case is not drift: a repo whose whole history is in Korean (or another language) keeps that language (§1.4).
 
-## 13. Project Dialect
-
-This skill provides the universal layer. Project-specific extensions live in `<project>/docs/references/COMMIT.md` (the **dialect** file).
-
-### 13.1 What goes in the dialect
-
-- **Domain proper nouns** — terms that should not be translated (product names, native-language identifiers, regulatory references)
-- **Custom scope catalog** — actual high-frequency scopes derived from the project's own `git log` (use `scripts/analyze-history.sh`)
-- **Custom trailers** — e.g., `Refs:`, `Closes:`, `Flag:`, `Storybook:`, `Rollout:`, `Plan SC:`, `Design Ref:`, `Match Rate:`, kernel-style `Fixes:` / `Reported-by:`. Whatever your team uses consistently.
-- **Workflow integrations** — auto-commit boundary signals (PDCA phase completion, Linear ticket close, Jira transition, etc.)
-- **Project-specific examples** — annotated commits from this repo's actual log
-- **Type usage policy** — if `perf`/`ci`/`build` are unused, document it
-- **Default language + explicit inverse rule** — if the dialect whitelists any native-language terms, state the default in the same section: "everything outside §1 is English." Whitelist-alone invites LLM over-generalization (§11 anti-pattern: *partial native-language drift*). Applies symmetrically to Korean / Japanese / Chinese / Spanish / German / Portuguese / any non-English domain vocabulary. The `templates/DIALECT.template.md` from v0.1.5 onward models this pairing as the §1 / §1.1 split — adopt that structure when authoring a new dialect.
-
-### 13.2 What does NOT go in the dialect
-
-- Anything in this skill's §0-§11 — the universal layer is the source of truth
-- New principles — if you find a generalizable principle, contribute it back to the skill instead
-
-### 13.3 Generating, layering, and verifying a dialect
-
-Read [`references/DIALECT-GUIDE.md`](references/DIALECT-GUIDE.md) when scaffolding a dialect, layering org-level dialects, or auditing dialect enforcement:
-
-- **§13.3 Generating a dialect**: run `scripts/scaffold-dialect.sh` from this skill's folder; it renders `templates/DIALECT.template.md` into `docs/references/COMMIT.md`
-- **§13.5 Org-level dialects**: universal skill → org `COMMIT.md` → project `COMMIT.md`, project beats org beats universal
-- **§13.6 Verifying dialect enforcement**: static grep for the inverse rule, non-ASCII subject scan, optional reminder hook
-
-### 13.4 Loading order at runtime
-
-When this skill triggers:
-
-1. Load `SKILL.md` (this file) — universal layer
-2. Detect `<project>/docs/references/COMMIT.md` — if present, load and apply on top; without one, the repo's existing style still wins (§7.1)
-3. If no dialect exists, do not offer to scaffold one on a routine commit; scaffold when the user asks (§13.3)
+Also avoid: `--no-verify` to get past a hook, and amending published commits (§6).
 
 ---
 
-## 14. Source Attribution
+## 9. Project dialect
 
-- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) — type/scope/body format, `!` and `BREAKING CHANGE:` notation
-- Tim Pope, ["A Note About Git Commit Messages"](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html) — imperative mood, summary/body structure
-- `github/awesome-copilot@git-commit` (29.6K installs) — workflow steps, type detection, secrets blocklist
-- The author's 200-commit review of a private codebase (2026-05) — the ≤100-char lowercase summary, bullet bodies without `##` headers, sub-scope (`/`) and multi-scope (`,`) conventions, module-tag pattern in long-running cycles
+This skill is the universal layer. Project extensions live in `<project>/docs/references/COMMIT.md`.
+
+### 9.1 What goes in the dialect
+
+- **Domain proper nouns** that stay untranslated, with the inverse rule (§8)
+- **Scope catalog** taken from the project's own `git log` (`scripts/analyze-history.sh`)
+- **Custom trailers** and what each means (`Refs:`, `Flag:`, `Rollout:`, kernel `Fixes:` ...)
+- **Workflow hooks**: when a commit is due (PDCA phase end, ticket transition, ...)
+- **Type policy**: which types the project uses, and why others are unused
+- **House format**, if not Conventional Commits, with the grammar its CI enforces
+
+Not in the dialect: anything this file already says. A generally useful new principle belongs back in this skill.
+
+### 9.2 Loading order
+
+1. This file (universal layer)
+2. `<project>/docs/references/COMMIT.md` if present, applied on top. Project beats org beats universal. Without one, the repo's existing style still wins (§1.4)
+3. Do not offer to scaffold a dialect on a routine commit; scaffold when the user asks
+
+### 9.3 Generating and verifying
+
+Run `scripts/scaffold-dialect.sh` from the project root to render `templates/DIALECT.template.md` into `docs/references/COMMIT.md`. Org-level dialects and enforcement checks: `references/DIALECT-GUIDE.md`.
 
 ---
 
-## Version
+## 10. Sources
 
-Release history lives in [`CHANGELOG.md`](CHANGELOG.md).
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`, `!` and `BREAKING CHANGE:`, the revert FAQ
+- [commitlint config-conventional](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional): the type list, `header-max-length` 100, `subject-case`; [is-ignored defaults](https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/is-ignored/src/defaults.ts): the git-generated messages the linter skips
+- Tim Pope, ["A Note About Git Commit Messages"](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html): summary plus body, imperative
+- Chris Beams, ["How to Write a Git Commit Message"](https://cbea.ms/git-commit/): "If applied, this commit will ..."
+- git documentation: [git-revert](https://git-scm.com/docs/git-revert), [git-interpret-trailers](https://git-scm.com/docs/git-interpret-trailers), [githooks](https://git-scm.com/docs/githooks)
+- GitHub docs: [squash-merge defaults](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests), [closing keywords](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+- `github/awesome-copilot` git-commit skill: the workflow steps and the starting secrets list
+
+Release history: [`CHANGELOG.md`](CHANGELOG.md).

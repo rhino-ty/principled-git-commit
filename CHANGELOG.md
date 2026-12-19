@@ -12,6 +12,31 @@ project-dialect tooling (template, scaffold script, analyze-history script).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+A review ran six commit scenarios with and without the skill (Claude Sonnet answering, Claude Opus grading) and checked every factual claim against primary sources. The skill tied the no-skill baseline (23 to 23): it won on judgment calls (amend after a failed hook, breaking default changes) and lost where its own defaults overrode the repo's convention. The same scenarios on 0.2.0 scored 29. This release keeps the judgment rules, fixes the linter, corrects the sources and cuts what a model already knows.
+
+### Fixed
+
+- `validate-commit-msg.sh` no longer blocks messages git and release tools write themselves. Wired as a commit-msg hook it rejected `git merge` commits (`Merge branch ...`) and `git commit --fixup` commits, and it failed git's own `Revert "..."` subject. It now skips the same set commitlint ignores by default: `Merge ...`, `Revert ...`, `Reapply ...`, `fixup!` / `squash!` / `amend!`, automatic merges, and a bare version subject such as `1.2.3`. A bracket prefix in any script (`[기능] ...`) is a warning, not an error.
+- The linter warns instead of failing on the Mozilla `Bug 1234 - ...` style, warns on a type outside the commitlint list, flags `was` / `were` as it claimed to, reads a body that starts on line 2 (with a warning), accepts `BREAKING-CHANGE:`, and no longer warns when `BREAKING CHANGE:` follows another trailer in the same block. Its success line no longer claims checks it cannot run.
+- The revert rule contradicted itself ("keep the auto-generated message", then "use `revert: ...`"). It now keeps git's `Revert "..."` subject and `This reverts commit <hash>.` line and adds the reason; a repo that writes `revert: ...` keeps its style.
+- The README told users to link the hook at `~/.claude/skills/...`, a path that does not exist for plugin installs (they live in a versioned cache folder). The team hook is now a copy inside the repository with `core.hooksPath`.
+- `scaffold-dialect.sh` suggested a CLAUDE.md pointer to the local skill path, which breaks on every plugin update. It now points to the repository URL.
+- The Korean variant swap (`lang/ko/SKILL.md` copied over `SKILL.md`) left the agent with only the principles. The swap is removed and the Korean file is now `lang/ko/README.md`, a reading aid that is not loaded as a skill.
+- Sources: "If applied, this commit will ..." is Chris Beams, not Tim Pope. `git interpret-trailers` arrived in git 2.2.0 and `--parse` in 2.15 (there is no 1.8.13). The ≤100-char header and lowercase subject now cite commitlint config-conventional instead of an unverifiable private 200-commit study. `style` now means formatting that does not change meaning, as commitlint defines it. Git does parse project trailers such as `Flag:`. Commit closing keywords act only on the default branch. Removed the dead Linus link, install counts and "skills.sh is Anthropic's".
+
+### Changed
+
+- The repo's own convention now covers scope words, language and body bullets, not just format (§1.4). Scenario runs showed the skill inventing sub-scopes and a body template where the repo used neither.
+- §4.4 asks for one rule engine for the local hook and CI (commitlint in a Node repo, the copied script elsewhere, with a CI loop over new commits), since the script is looser than commitlint config-conventional.
+- A changed default that callers inherit is listed as a breaking change (§3). Bodies must not invent a reason (§0.3). The linter is run on the final text, and only checks actually run are reported (§4.4).
+- "When ambiguous, use the largest-impact type" is replaced: a diff that fits two types is usually two commits, and an unsplittable one takes the type of its user-visible effect.
+- SKILL.md is reorganised into §0-§10 (542 → 336 lines). Kept: the squash-merge surfaces, repo convention first, the secrets grep, AI co-authoring, the failed-hook amend rule, revert with a reason, native-language drift and the inverse rule, the dialect. Cut: git command tables, the per-type decision tree, the checklist that repeated §0, and unsupported claims about AI readers.
+- `examples/good-commits.md` 479 → 152 lines: removed invented metrics and the bcrypt example whose stated reason was wrong; fixed the kernel example (imperative, 12-char `Fixes:` hash).
+- `templates/DIALECT.template.md` example blocks shortened; `templates/DIALECT.example.md` removed (it repeated the template and described GitHub's squash default wrongly).
+- Description rewritten so the first sentence says what the skill is for.
+
 ## [0.1.7] — 2026-12-07
 
 ### Added

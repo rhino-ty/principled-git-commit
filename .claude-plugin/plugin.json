@@ -1,7 +1,7 @@
 {
   "name": "principled-git-commit",
-  "version": "0.1.7",
-  "description": "Conventional Commits plus a five-step commit workflow and per-project dialect scaffolding, written for git log, blame, bisect and AI readers.",
+  "version": "0.2.0",
+  "description": "Git commit messages: Conventional Commits defaults that follow the repo's own convention first, the amend / revert / breaking-change calls models get wrong, a commit-msg linter that skips merge / revert / fixup messages, and a per-project dialect.",
   "author": {
     "name": "Taeyeon Yoon",
     "url": "https://github.com/rhino-ty"
@@ -12,7 +12,10 @@
   "keywords": [
     "git",
     "commit",
-    "conventional-commits"
+    "commit-message",
+    "conventional-commits",
+    "commitlint",
+    "git-hooks"
   ],
   "skills": [
     "./"
